@@ -574,7 +574,7 @@ function rendre() {
 
 const SUF = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td"];
 function parseForce(t) {
-  const m = /^([\d.]+)\s*([A-Za-z]*)$/.exec(String(t || "").trim());
+  const m = /^([\d.]+)\s*([A-Za-z]*)$/.exec(String(t || "").trim().replace(/\s*P$/, ""));
   if (!m) return 0;
   const i = SUF.findIndex((s) => s.toLowerCase() === m[2].toLowerCase());
   return i < 0 ? 0 : parseFloat(m[1]) * 10 ** (3 * i);
