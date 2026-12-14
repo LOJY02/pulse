@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pulse</title>
+<meta name="theme-color" content="#ff7a1a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pulse">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0d1014);--card:light-dark(#ffffff,#171b21);--card2:light-dark(#eef0f3,#1f242c);--ink:light-dark(#12161c,#f2f4f7);--mute:light-dark(#5d6672,#97a1ad);--line:light-dark(#e2e5ea,#272d36);--or:#ff7a1a;--or2:light-dark(#fff0e4,#2b1b10);--ok:#2fbf5f;--ko:#e5484d;--blue:#3b8cff;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.muted{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+header svg{width:40px;height:40px;flex:none;border-radius:11px}
+header h1{font-size:26px;font-weight:700}
+#back{border:0;background:var(--card2);width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+#back[hidden]{display:none}
+#back svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+#pill{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:800;padding:7px 12px;border-radius:99px;background:var(--card2);white-space:nowrap}
+#pill i{width:9px;height:9px;border-radius:50%;background:var(--mute)}
+#pill.on i{background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 25%,transparent)}
+#pill.off i{background:var(--ko)}
+main{max-width:720px;margin:0 auto;padding:16px 16px calc(100px + var(--safe-b))}
+section.v{display:none}section.v.on{display:block}
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;border:1px solid var(--line)}
+.card h2{font-size:20px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 small{margin-left:auto;font:800 13px Nunito,sans-serif;color:var(--mute)}
+.row{display:flex;gap:12px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card2);border-radius:14px;padding:12px}
+.stat b{display:block;font:600 24px Fredoka,sans-serif}
+.stat span{font-size:13px;color:var(--mute);font-weight:700}
+.chip{display:inline-flex;align-items:center;gap:6px;font:800 12px Nunito,sans-serif;padding:4px 9px;border-radius:99px;background:var(--card2);white-space:nowrap}
+.tag{font:800 12px Nunito,sans-serif;padding:3px 8px;border-radius:8px;white-space:nowrap}
+.ok{background:color-mix(in srgb,var(--ok) 18%,transparent);color:light-dark(#137a37,#5fe08a)}
+.ko{background:color-mix(in srgb,var(--ko) 16%,transparent);color:light-dark(#b42318,#ff8a8d)}
+.gr{background:var(--card2);color:var(--mute)}
+.empty{color:var(--mute);text-align:center;padding:18px 8px;font-weight:700}
+.btn{border:0;border-radius:14px;padding:13px 18px;min-height:48px;font-weight:800;background:var(--or);color:#fff}
+.btn.sec{background:var(--card2);color:var(--ink)}
+.btn.red{background:var(--ko)}
+.btn:disabled{opacity:.45;cursor:default}
+</style>
+<header>
+  <button id="back" aria-label="Retour à mes bots" hidden><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <svg id="logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ff7a1a"/><path d="M8 36h11l5-12 8 22 7-16 4 6h13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="16" r="6" fill="#12161c"/><path d="M50 10c2-4 6-5 8-4-1 3-4 5-8 4z" fill="#2fbf5f"/></svg>
+  <h1 id="titre">Pulse</h1>
+  <div id="pill"><i></i><span id="pillt">Connexion…</span></div>
+</header>
+
+<main>
+
+<style>
+.hero{background:linear-gradient(160deg,#ff8a2b,#ff5f1a);color:#fff;border:0;position:relative;overflow:hidden}
+.hero .top{display:flex;align-items:center;gap:10px;font-weight:800}
+.hero .top .dot{width:10px;height:10px;border-radius:50%;background:#fff;opacity:.6}
+.hero .top .dot.on{opacity:1;animation:pls 1.6s infinite}
+@keyframes pls{50%{box-shadow:0 0 0 7px rgba(255,255,255,.25)}}
+.hero .force{font:700 clamp(48px,14vw,72px)/1 Fredoka,sans-serif;margin:14px 0 2px}
+.hero .sub{font-weight:800;opacity:.92}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.28);overflow:hidden;margin:14px 0 6px}
+.bar i{display:block;height:100%;background:#fff;border-radius:99px;width:0;transition:width .6s}
+.hero .obj{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px;flex-wrap:wrap}
+.hero svg.fx{position:absolute;right:-20px;top:-10px;width:190px;opacity:.16;pointer-events:none}
+.hero .stat{background:rgba(255,255,255,.17)}
+.hero .stat span{color:#fff;opacity:.85}
+.add{border:2px dashed var(--line);background:transparent;text-align:center;color:var(--mute);font-weight:800}
+.add b{display:block;color:var(--ink);font:600 18px Fredoka,sans-serif;margin-bottom:4px}
+</style>
+<style>
+.pick h2{font-size:clamp(30px,8vw,40px);margin:8px 0 4px}
+.pick p{margin:0 0 18px;color:var(--mute);font-weight:700}
+.bot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;width:100%;text-align:left;border:0;background:var(--card);border-radius:22px;padding:18px;margin-bottom:14px;color:inherit;text-decoration:none;border:1px solid var(--line);transition:transform .15s}
+.bot:active{transform:scale(.98)}
+.bot .ic{width:64px;height:64px;border-radius:18px;background:linear-gradient(160deg,#ff8a2b,#ff5f1a);display:grid;place-items:center}
+.bot .ic svg{width:38px;height:38px;fill:#fff}
+.bot b{display:block;font:600 22px Fredoka,sans-serif}
+.bot .l{font-weight:700;font-size:14px;color:var(--mute);margin-top:2px}
+.bot .l span{display:inline-flex;align-items:center;gap:6px}
+.bot .l i{width:8px;height:8px;border-radius:50%;background:var(--mute);display:inline-block}
+.bot .l i.on{background:var(--ok)}.bot .l i.off{background:var(--ko)}
+.bot .go{width:40px;height:40px;border-radius:50%;background:var(--card2);display:grid;place-items:center}
+.bot .go svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.bot .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+</style>
+<section class="v pick" id="v-bots">
+  <h2>Quel bot ?</h2>
+  <p>Choisis un bot pour voir ce qu'il fait.</p>
+  <a class="bot" href="#fa-accueil">
+    <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 8c-4-2-8 1-8 6s3 8 5 8c1.3 0 2-.6 3-.6s1.7.6 3 .6c2 0 5-3 5-8s-4-8-8-6z"/><path d="M12 8c0-2 1-4 3-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+    <div><b>Fruit Alert</b><div class="l"><span><i id="bDot"></i><span id="bEtat">Connexion…</span></span></div>
+      <div class="chips" id="bChips"></div></div>
+    <div class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+  </a>
+  <div class="card add"><b>Ajouter un bot</b>Tes prochains bots apparaîtront ici.</div>
+</section>
+
+<section class="v" id="v-accueil">
+  <div class="card hero" id="heroCard">
+    <svg class="fx" viewBox="0 0 64 64" aria-hidden="true"><path d="M2 36h15l5-12 8 22 7-16 4 6h21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="top"><span class="dot" id="hDot"></span><span>Fruit Alert</span><span id="hEtat" style="margin-left:auto;font-size:13px"></span></div>
+    <div class="force" id="hForce">—</div>
+    <div class="sub" id="hSub">En attente des données du PC…</div>
+    <div class="bar"><i id="hBar"></i></div>
+    <div class="obj"><span id="hObj"></span><span id="hEta"></span></div>
+    <div class="grid3" style="margin-top:16px">
+      <div class="stat"><b id="hAnn">0</b><span>annonces aujourd'hui</span></div>
+      <div class="stat"><b id="hAcc">0</b><span>pour toi</span></div>
+      <div class="stat"><b id="hGain">0</b><span>gagné aujourd'hui</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Dernière annonce <small id="lastAgo"></small></h2>
+    <div id="lastAnn"><div class="empty">Rien pour l'instant</div></div>
+  </div>
+  <style>
+  .recs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .rec{background:var(--card2);border-radius:16px;padding:14px}
+  .rec span{display:block;font-size:13px;font-weight:800;color:var(--mute)}
+  .rec b{display:block;font:600 24px Fredoka,sans-serif;margin:4px 0 2px;color:var(--or)}
+  .rec small{display:block;font-weight:700;font-size:13px}
+  </style>
+  <div class="card"><h2>Tes records</h2><div class="recs" id="recs"><div class="empty">Calcul…</div></div></div>
+</section>
+
+<style>
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px}
+.filters button{border:0;border-radius:99px;padding:9px 15px;min-height:40px;font-weight:800;background:var(--card2);white-space:nowrap}
+.filters button.on{background:var(--ink);color:var(--bg)}
+.ann{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ann:first-child{border-top:0}
+.zb{width:50px;height:50px;border-radius:14px;display:grid;place-items:center;font:700 19px Fredoka,sans-serif;background:var(--card2)}
+.zb.ok{background:var(--ok);color:#fff}.zb.ko{background:var(--ko);color:#fff}
+.ann .t{font-weight:800;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ann .s{font-size:14px;color:var(--mute);font-weight:700}
+.ann .r{text-align:right;font-size:13px;font-weight:800;display:grid;gap:4px;justify-items:end}
+.muta{font:700 13px Fredoka,sans-serif;padding:3px 9px;border-radius:8px;color:#fff;letter-spacing:.2px}
+.zones{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.zones div{border-radius:12px;padding:8px 4px;text-align:center;background:var(--card2);font-weight:800;font-size:12px;color:var(--mute)}
+.zones div b{display:block;font:700 18px Fredoka,sans-serif;color:var(--ink)}
+.zones div.ok{background:color-mix(in srgb,var(--ok) 20%,var(--card))}
+.zones div.next{outline:2px solid var(--or)}
+#chart{width:100%;height:150px;display:block}
+</style>
+<section class="v" id="v-fruit">
+  <div class="card">
+    <h2>Annonces <small id="resetTxt"></small></h2>
+    <div class="filters" id="filt">
+      <button data-f="tout" class="on">Tout</button>
+      <button data-f="acces">Pour moi</button>
+      <button data-f="actif">En cours</button>
+      <button data-f="rare">x10 et plus</button>
+    </div>
+    <div id="annList"><div class="empty">Aucune annonce</div></div>
+  </div>
+  <style>
+  .hrs{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:130px;margin-top:6px}
+  .hrs div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;border-radius:5px;background:var(--card2);overflow:hidden}
+  .hrs i{display:block;background:color-mix(in srgb,var(--or) 35%,transparent)}
+  .hrs i.r{background:var(--or)}
+  .hrs div.now{outline:2px solid var(--ink);outline-offset:1px}
+  .hlab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));font-size:12px;font-weight:800;color:var(--mute);margin-top:4px}
+  .hlab span:nth-child(2),.hlab span:nth-child(3){text-align:center}.hlab span:last-child{text-align:right}
+  .leg{display:flex;gap:14px;font-size:13px;font-weight:800;color:var(--mute);margin-top:10px;flex-wrap:wrap}
+  .leg i{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:5px}
+  </style>
+  <div class="card">
+    <h2>Meilleures heures <small id="hrsN"></small></h2>
+    <div id="hrsTop" style="font-weight:800"></div>
+    <div class="hrs" id="hrs"></div>
+    <div class="hlab"><span>0 h</span><span>6 h</span><span>12 h</span><span>23 h</span></div>
+    <div class="leg"><span><i style="background:var(--or)"></i>x10 et plus</span><span><i style="background:color-mix(in srgb,var(--or) 35%,transparent)"></i>autres</span></div>
+  </div>
+  <div class="card">
+    <h2>Ta force <small id="vit"></small></h2>
+    <svg id="chart" role="img" aria-label="Évolution de ta force"></svg>
+  </div>
+  <div class="card">
+    <h2>Zones <small id="zAcc"></small></h2>
+    <div class="zones" id="zones"></div>
+  </div>
+</section>
+
+<style>
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.vrow:first-child{border-top:0}
+.vrow b{font-weight:800}
+.vrow .p{font:600 18px Fredoka,sans-serif}
+.vrow .p.g{color:light-dark(#137a37,#5fe08a)}
+.ref{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;margin:10px 0;font-size:14px;font-weight:800}
+.ref .rb{position:relative;height:28px;border-radius:9px;background:var(--card2)}
+.ref .rb i{position:absolute;top:0;bottom:0;border-radius:9px;opacity:.85}
+.ref .rb span{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 9px;font-size:12px}
+</style>
+<section class="v" id="v-ventes">
+  <div class="card">
+    <div class="grid3">
+      <div class="stat"><b id="gS">0</b><span>cette session</span></div>
+      <div class="stat"><b id="gJ">0</b><span>aujourd'hui</span></div>
+      <div class="stat"><b id="gT">0</b><span>au total</span></div>
+    </div>
+  </div>
+  <div class="card"><h2>En vente <small id="nEv"></small></h2><div id="evList"></div></div>
+  <div class="card"><h2>Prix déjà touchés <small>par mutation</small></h2><div id="refList"></div></div>
+  <style>
+  .tv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+  .tv:first-child{border-top:0}
+  .tv b{font:600 18px Fredoka,sans-serif}
+  .tv .d{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+  .cons{margin-top:6px;font-size:13px;font-weight:800;padding:8px 10px;border-radius:10px;background:var(--or2);color:light-dark(#9a3f00,#ffb27a)}
+  </style>
+  <div class="card"><h2>Temps avant vente</h2><div id="tvList"><div class="empty">Se remplit au fil de tes ventes</div></div></div>
+  <div class="card"><h2>Vendus <small id="nVd"></small></h2><div id="vdList"></div></div>
+</section>
+
+<style>
+.set{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.set:first-of-type{border-top:0}
+.set label{flex:1;font-weight:800}
+.set label small{display:block;font-weight:700;color:var(--mute);font-size:13px}
+.sw{appearance:none;width:52px;height:32px;border-radius:99px;background:var(--card2);position:relative;flex:none;cursor:pointer;border:1px solid var(--line);transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.sw:checked{background:var(--ok)}.sw:checked::after{left:23px}
+select,input[type=text]{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px;font-size:16px}
+input[type=text]{width:100%}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#msg{min-height:22px;font-weight:800;font-size:14px;margin-top:10px}
+.pcbox{background:var(--or2);border-radius:16px;padding:14px;font-weight:700;font-size:14px}
+</style>
+<section class="v" id="v-reglages">
+  <div class="card">
+    <h2>Notifications</h2>
+    <p class="muted" style="margin:0 0 6px;font-weight:700;font-size:14px">Elles arrivent sur ton téléphone par l'appli gratuite <b>ntfy</b>.</p>
+    <div class="set"><label for="r_ann">Annonces de fruits<small>Un message pour chaque fruit muté qui te concerne</small></label><input class="sw" type="checkbox" id="r_ann"></div>
+    <div class="set"><label for="r_acc">Seulement mes zones<small>Ignore les zones trop fortes pour toi</small></label><input class="sw" type="checkbox" id="r_acc"></div>
+    <div class="set"><label for="r_mm">Multi minimum<small>En dessous, pas de notification</small></label>
+      <select id="r_mm"><option value="1">Tout</option><option value="2.5">x2.5 (Toxic)</option><option value="6">x6 (Rainbow)</option><option value="10">x10 (Dark Matter)</option><option value="12">x12 (Frozen)</option><option value="20">x20 (Void)</option></select></div>
+    <div class="set"><label for="r_vte">Ventes<small>« Vendu +950Sp »</small></label><input class="sw" type="checkbox" id="r_vte"></div>
+    <div class="set"><label for="r_afk">Seulement quand je suis absent<small>AFK depuis 1 min ou Roblox caché</small></label><input class="sw" type="checkbox" id="r_afk"></div>
+    <div class="acts"><button class="btn" id="bTest">Tester une notification</button></div>
+    <div id="notifEtat" class="muted" style="font-weight:700;font-size:14px;margin-top:10px"></div>
+  </div>
+  <div class="card" id="cardNtfy">
+    <h2>Recevoir les notifs</h2>
+    <ol style="margin:0 0 6px;padding-left:20px;font-weight:700;font-size:14px;line-height:1.7">
+      <li>Installe l'appli gratuite <b>ntfy</b> (App Store ou Play Store).</li>
+      <li>Appuie sur le bouton ci-dessous, ou dans ntfy fais « + » et colle ce nom :</li>
+    </ol>
+    <div class="row" style="background:var(--card2);border-radius:12px;padding:10px 12px;font:700 14px ui-monospace,monospace;word-break:break-all" id="sujet">…</div>
+    <div class="acts"><a class="btn" id="bNtfy" href="#" style="text-decoration:none;display:inline-flex;align-items:center">Ouvrir dans ntfy</a><button class="btn sec" id="bCopy">Copier le nom</button></div>
+  </div>
+  <div class="card">
+    <h2>Bot Fruit Alert</h2>
+    <div class="acts" style="margin-top:0"><button class="btn sec" id="bStart">Lancer le bot</button><button class="btn red" id="bStop">Arrêter le bot</button></div>
+    <div id="msg"></div>
+  </div>
+  <div class="card">
+    <h2>Liaison avec le PC</h2>
+    <div class="pcbox" id="pcbox">…</div>
+    <div class="acts" id="pcActs"></div>
+  </div>
+</section>
+</main>
+
+<style>
+body.home nav{display:none}body.home main{padding-bottom:calc(30px + var(--safe-b))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px calc(6px + var(--safe-b))}
+nav a{display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:52px;text-decoration:none;color:var(--mute);font-weight:800;font-size:12px;border-radius:14px}
+nav a svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav a.on{color:var(--or)}
+@media(min-width:900px){nav{left:50%;right:auto;transform:translateX(-50%);width:520px;bottom:14px;border-radius:22px;border:1px solid var(--line)}}
+</style>
+<nav>
+  <a href="#fa-accueil" data-v="accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+  <a href="#fa-fruits" data-v="fruit"><svg viewBox="0 0 24 24"><path d="M12 8c-4-2-8 1-8 6s3 8 5 8c1.3 0 2-.6 3-.6s1.7.6 3 .6c2 0 5-3 5-8s-4-8-8-6z"/><path d="M12 8c0-2 1-4 3-5"/></svg>Fruits</a>
+  <a href="#fa-ventes" data-v="ventes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5v1.5M12 16v1.5"/></svg>Ventes</a>
+  <a href="#fa-reglages" data-v="reglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</a>
+</nav>
+
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MCOL = {Shiny:"#c9a0ff",Wet:"#3fa3ff",Electric:"#e0b400",Chocolate:"#8a5634",Gold:"#d9a400",Toxic:"#3fbf2f",Diamond:"#2bb7d6",
+  Rainbow:"linear-gradient(90deg,#ff4d4d,#ffb000,#3fcf5f,#3b8cff,#b04dff)",Volcanic:"#ff5a1f","Dark Matter":"#4b2a8a",Frozen:"#5fc4f0",Void:"#1d1030",Astral:"#ff5fc8",Divine:"#e8b84a",Giant:"#7a8a99"};
+
+let S = null;            // dernier statut du bot
+let API = null, CLE = null, BOT = "fruit_alert", enLigne = false, pc = false;
+let filtre = "tout";
+let dernierVu = 0;
+let reg = null;
+
+/* ---------- navigation ---------- */
+const vues = ["bots", "accueil", "fruit", "ventes", "reglages"];
+const HASH = {"fa-accueil": "accueil", "fa-fruits": "fruit", "fa-ventes": "ventes", "fa-reglages": "reglages"};
+function route() {
+  const v = HASH[location.hash.slice(1)] || "bots";
+  for (const x of vues) $("v-" + x).classList.toggle("on", x === v);
+  document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.v === v));
+  const home = v === "bots";
+  document.body.classList.toggle("home", home);
+  $("back").hidden = home; $("logo").style.display = home ? "" : "none";
+  $("titre").textContent = home ? "Pulse" : "Fruit Alert";
+  window.scrollTo(0, 0);
+}
+$("back").onclick = () => { location.hash = "bots"; };
+addEventListener("hashchange", route); route();
+
+/* ---------- petites aides ---------- */
+const muta = (muts) => (muts && muts.length ? muts : ["?"]).map((m) =>
+  `<span class="muta" style="background:${MCOL[m] || "#7a8a99"}">${esc(m.toUpperCase())}</span>`).join(" ");
+function depuis(sec) {
+  sec = Math.max(0, Math.round(sec));
+  if (sec < 60) return `il y a ${sec} s`;
+  if (sec < 3600) return `il y a ${Math.floor(sec / 60)} min`;
+  if (sec < 86400) return `il y a ${Math.floor(sec / 3600)} h`;
+  return `il y a ${Math.floor(sec / 86400)} j`;
+}
+function duree(sec) {
+  if (sec == null) return "?";
+  const m = Math.max(1, Math.round(sec / 60));
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  return h < 48 ? `${h} h ${String(m % 60).padStart(2, "0")}` : `${Math.floor(h / 24)} j ${h % 24} h`;
+}
+const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const heure = (t) => new Date(t * 1000).toLocaleTimeString("fr-FR", {hour: "2-digit", minute: "2-digit"});
+const age = () => S ? Date.now() / 1000 - S.maj : Infinity;
+
+/* ---------- rendu ---------- */
+function etatAnn(a) {
+  const now = Date.now() / 1000;
+  if (a.etat === "obtenu") return `<span class="tag ok">Obtenu</span>`;
+  if (a.etat === "attrape") return `<span class="tag gr">Attrapé</span>`;
+  if (a.etat === "disparu" || now > a.fin) return `<span class="tag gr">Disparu</span>`;
+  return `<span class="tag ${a.acces ? "ok" : "ko"}">${a.acces ? "Reste " + mmss(a.fin - now) : "Trop forte"}</span>`;
+}
+function ligneAnn(a) {
+  const cls = a.zone == null ? "" : a.acces ? "ok" : "ko";
+  return `<div class="ann"><div class="zb ${cls}">${a.zone ?? "?"}</div>
+    <div><div class="t">${muta(a.muts)} <span>${esc(a.multi)}</span></div>
+    <div class="s">${esc(a.fruit || "Fruit")} · ${esc(a.zone_nom)}${!a.acces && a.requis ? " · il faut " + esc(a.requis) : ""}</div></div>
+    <div class="r">${etatAnn(a)}<span class="muted">${heure(a.t)}</span></div></div>`;
+}
+function ligneVente(v, vendu, c) {
+  const age = c ? ` · en vente depuis ${duree(c.age_h * 3600)}` : "";
+  const cons = c && c.niveau === "baisse" ? `<div class="cons">${esc(c.conseil)} : mets environ <b>${fmt(c.cible)}</b>` +
+    (c.ref ? ` (tu as touché ${fmt(c.ref.mediane)} en médiane sur ${c.ref.n} vente${c.ref.n > 1 ? "s" : ""})` : "") + `</div>` : "";
+  return `<div class="vrow"><div><b>${esc(v.fruit || "?")}</b> ${muta(v.muts)}<div class="muted" style="font-size:13px;font-weight:700">${esc(v.vu || "")}${esc(age)}</div>${cons}</div>
+    <div class="p ${vendu ? "g" : ""}">${vendu ? "+" : ""}${esc(v.prix)}</div></div>`;
+}
+function fmt(v) {
+  if (!v || v <= 0) return "0";
+  const i = Math.min(SUF.length - 1, Math.floor(Math.log10(v) / 3));
+  return (v / 10 ** (3 * i)).toPrecision(3).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "") + SUF[i];
+}
+
+/* ---------- statistiques (calculées par l'agent du PC) ---------- */
+let ST = null;
+function rendreStats() {
+  if (!ST) return;
+  /* 5. meilleures heures */
+  const H = ST.heures, max = Math.max(1, ...H.map((h) => h.toutes)), hNow = new Date().getHours();
+  $("hrs").innerHTML = H.map((h) => `<div class="${h.h === hNow ? "now" : ""}" title="${h.h} h : ${h.toutes} annonces dont ${h.rares} x10+">
+    <i style="height:${(h.toutes - h.rares) / max * 100}%"></i><i class="r" style="height:${h.rares / max * 100}%"></i></div>`).join("");
+  $("hrsN").textContent = `${ST.nb_annonces} annonces · ${ST.nb_jours} jour${ST.nb_jours > 1 ? "s" : ""}`;
+  const best = [...H].sort((a, b) => b.rares - a.rares || b.toutes - a.toutes)[0];
+  $("hrsTop").textContent = best && best.toutes ? `Le plus de grosses mutations : entre ${best.h} h et ${(best.h + 1) % 24} h` +
+    (ST.nb_jours < 3 ? " (encore peu de données)" : "") : "Pas encore assez d'annonces";
+  /* 8. records */
+  const r = ST.records || {}, cases = [];
+  if (r.vente) cases.push(["Plus grosse vente", r.vente.prix, `${r.vente.fruit || "?"} ${(r.vente.muts || []).join(" + ")} · ${r.vente.vu || ""}`]);
+  if (r.jour_gains) cases.push(["Meilleure journée", fmt(r.jour_gains.valeur), `le ${r.jour_gains.jour} · ${r.jour_gains.n} vente${r.jour_gains.n > 1 ? "s" : ""}`]);
+  if (r.muta) cases.push(["Plus belle mutation obtenue", (r.muta.muts || []).join(" + "), `${r.muta.fruit || "Fruit"} · zone ${r.muta.zone ?? "?"} · ${new Date(r.muta.t * 1000).toLocaleDateString("fr-FR", {day: "2-digit", month: "2-digit"})}`]);
+  if (r.jour_rares) cases.push(["Jour le plus riche", r.jour_rares.n + " x10+", `annonces x10 et plus le ${r.jour_rares.jour}`]);
+  cases.push(["Fruits obtenus", String(r.obtenus || 0), "depuis le début"]);
+  if (r.nb_ventes) cases.push(["Ventes", String(r.nb_ventes), "au total"]);
+  $("recs").innerHTML = cases.map(([a, b, c]) => `<div class="rec"><span>${esc(a)}</span><b>${esc(b)}</b><small>${esc(c)}</small></div>`).join("");
+  /* 7. temps avant vente */
+  $("tvList").innerHTML = ST.temps.length ? ST.temps.map((t) => `<div class="tv"><div>${muta(t.muts.split("+"))}</div>
+      <b>~${esc(duree(t.moy_h * 3600))}</b>
+      <div class="d">${t.ventes.map((v) => `<span class="chip">${esc(v.prix)} en ${esc(duree(v.h * 3600))}</span>`).join("")}</div>
+      <div class="muted" style="grid-column:1/-1;font-size:13px;font-weight:700">${t.n} vente${t.n > 1 ? "s" : ""} · la plus rapide en ${esc(duree(t.min_h * 3600))}</div></div>`).join("")
+    : `<div class="empty">Se remplit au fil de tes ventes : chaque fruit mis en vente puis vendu ajoute une mesure.</div>`;
+  if (S && !S.absent) rendre();
+}
+
+function rendre() {
+  const a = age();
+  const pill = $("pill");
+  if (!enLigne) { pill.className = "off"; $("pillt").textContent = API ? "PC injoignable" : "Recherche du PC…"; }
+  else if (!S || S.absent) { pill.className = ""; $("pillt").textContent = "Bot jamais lancé"; }
+  else if (a < 20) { pill.className = "on"; $("pillt").textContent = S.etat === "ok-cache" ? "En ligne · Roblox caché" : "En ligne"; }
+  else { pill.className = "off"; $("pillt").textContent = a < 3600 ? "Hors ligne · " + depuis(a).replace("il y a ", "") : "Hors ligne"; }
+  const bd = $("bDot");
+  if (!S || S.absent) { bd.className = ""; $("bEtat").textContent = enLigne ? "Pas encore lancé" : "PC injoignable"; }
+  else if (a < 20) { bd.className = "on"; $("bEtat").textContent = S.etat === "ok" || S.etat === "ok-cache" ? "Surveille Roblox" : "En pause"; }
+  else { bd.className = "off"; $("bEtat").textContent = "Arrêté · " + depuis(a); }
+  if (!S || S.absent) return;
+  const vivant = a < 20;
+  const act = S.annonces.filter((x) => x.acces && x.etat === "actif" && Date.now() / 1000 < x.fin).length;
+  $("bChips").innerHTML = [S.force_txt && `<span class="chip">${esc(S.force_txt)}</span>`,
+    act && `<span class="tag ok">${act} fruit${act > 1 ? "s" : ""} pour toi</span>`,
+    `<span class="chip">${esc(S.gains.jour)} aujourd'hui</span>`].filter(Boolean).join("");
+
+  /* accueil */
+  $("hDot").classList.toggle("on", vivant);
+  $("hEtat").textContent = vivant ? (S.etat === "ok" ? "surveille" : S.etat === "ok-cache" ? "surveille (caché)" : "en pause") : "arrêté";
+  $("hForce").textContent = S.force_txt || "—";
+  $("hSub").textContent = S.zones_acces ? `Zones 1 à ${S.zones_acces} pour toi` + (S.vitesse_h ? ` · +${S.vitesse_h}/h` : "") : "Force pas encore lue";
+  const o = S.objectif;
+  if (o && S.force) {
+    const req = parseForce(o.requis), prev = prevReq(o.zone);
+    const pc_ = req > prev ? Math.min(100, Math.max(2, (S.force - prev) / (req - prev) * 100)) : 0;
+    $("hBar").style.width = pc_.toFixed(1) + "%";
+    $("hObj").textContent = `Zone ${o.zone} · ${o.nom} (${o.requis})`;
+    $("hEta").textContent = o.dans_s ? "dans ~" + duree(o.dans_s) : "calcul en cours…";
+  } else { $("hBar").style.width = "100%"; $("hObj").textContent = o ? "" : "Toutes les zones débloquées"; $("hEta").textContent = ""; }
+  $("hAnn").textContent = S.jour.annonces; $("hAcc").textContent = S.jour.accessibles; $("hGain").textContent = S.gains.jour;
+  const last = S.annonces[0];
+  $("lastAnn").innerHTML = last ? ligneAnn(last) : `<div class="empty">Rien pour l'instant</div>`;
+  $("lastAgo").textContent = last ? depuis(Date.now() / 1000 - last.t) : "";
+
+  /* fruits */
+  const now = Date.now() / 1000;
+  const liste = S.annonces.filter((x) => filtre === "tout" || (filtre === "acces" && x.acces) ||
+    (filtre === "actif" && x.etat === "actif" && now < x.fin) || (filtre === "rare" && x.mv >= 10));
+  $("annList").innerHTML = liste.length ? liste.map(ligneAnn).join("") : `<div class="empty">Aucune annonce ici</div>`;
+  $("resetTxt").textContent = S.reset_dans != null ? "nouveaux arbres dans " + mmss(Math.max(0, S.reset_dans - (now - S.maj))) : "";
+  $("vit").textContent = S.vitesse_h ? `+${S.vitesse_h} par heure` : "";
+  $("zAcc").textContent = S.zones_acces ? `${S.zones_acces} / 25 ouvertes` : "";
+  $("zones").innerHTML = S.zones.map((z) => `<div class="${z.ok ? "ok" : ""} ${o && z.n === o.zone ? "next" : ""}" title="${esc(z.nom)}"><b>${z.n}</b>${esc(z.requis)}</div>`).join("");
+  courbe();
+
+  /* ventes */
+  $("gS").textContent = S.gains.session; $("gJ").textContent = S.gains.jour; $("gT").textContent = S.gains.total;
+  $("nEv").textContent = S.en_vente.length + " / 10";
+  $("evList").innerHTML = S.en_vente.length ? S.en_vente.map((v) => ligneVente(v, false,
+    ST && ST.conseils.find((c) => c.fruit === v.fruit && c.prix === v.prix && (c.muts || []).join() === (v.muts || []).join()))).join("") : `<div class="empty">Rien en vente</div>`;
+  $("nVd").textContent = S.gains.nb_ventes;
+  $("vdList").innerHTML = S.vendus.length ? S.vendus.map((v) => ligneVente(v, true)).join("") : `<div class="empty">Aucune vente</div>`;
+  const refs = Object.entries(S.prix_ref || {}).map(([k, r]) => ({k, r, lo: parseForce(r.min), hi: parseForce(r.max)}))
+    .filter((x) => x.hi > 0).sort((a, b) => b.hi - a.hi).slice(0, 10);
+  const top = Math.log10(Math.max(...refs.map((x) => x.hi), 10)), bas = Math.log10(Math.max(1, Math.min(...refs.map((x) => x.lo), 1e20)));
+  $("refList").innerHTML = refs.length ? refs.map((x) => {
+    const L = (v) => ((Math.log10(Math.max(v, 1)) - bas) / (top - bas || 1)) * 100;
+    const g = Math.max(0, L(x.lo) - 3), d = Math.min(100, L(x.hi) + 3);
+    const col = MCOL[x.k.split(" + ")[0]] || "#7a8a99";
+    return `<div class="ref"><span>${esc(x.k)} <span class="muted">×${x.r.n}</span></span><div class="rb"><i style="left:${g}%;width:${Math.max(6, d - g)}%;background:${col}"></i><span><b>${esc(x.r.min)}</b><b>moy ${esc(x.r.moy)}</b><b>${esc(x.r.max)}</b></span></div></div>`;
+  }).join("") : `<div class="empty">Pas encore de vente</div>`;
+
+  /* réglages */
+  if (!reg && S.reglages) appliquerReglages(S.reglages);
+  $("notifEtat").textContent = "";
+}
+
+const SUF = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td"];
+function parseForce(t) {
+  const m = /^([\d.]+)\s*([A-Za-z]*)$/.exec(String(t || "").trim());
+  if (!m) return 0;
+  const i = SUF.findIndex((s) => s.toLowerCase() === m[2].toLowerCase());
+  return i < 0 ? 0 : parseFloat(m[1]) * 10 ** (3 * i);
+}
+function prevReq(n) {
+  const z = S.zones.filter((x) => x.n < n && x.requis !== "-");
+  return z.length ? parseForce(z[z.length - 1].requis) : 0;
+}
+
+function courbe() {
+  const svg = $("chart"), W = svg.clientWidth || 300, H = 150, pts = S.force_courbe || [];
+  if (pts.length < 2) { svg.innerHTML = `<text x="${W / 2}" y="78" text-anchor="middle" fill="currentColor" opacity=".5" font-weight="700">Courbe dès quelques minutes de jeu</text>`; return; }
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0], vs = pts.map((p) => p[1]);
+  const lo = Math.min(...vs), hi = Math.max(...vs), pad = 22;
+  const X = (t) => pad + (t - t0) / Math.max(1, t1 - t0) * (W - pad * 2), Y = (v) => H - 26 - (v - lo) / Math.max(1e-9, hi - lo) * (H - 50);
+  const d = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+  const f = (v) => { const i = Math.min(SUF.length - 1, Math.floor(Math.log10(Math.max(v, 1)) / 3)); return (v / 10 ** (3 * i)).toPrecision(3).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "") + SUF[i]; };
+  svg.innerHTML = `<path d="${d} L${X(t1)} ${H - 26} L${X(t0)} ${H - 26}Z" fill="#ff7a1a" opacity=".14"/>
+    <path d="${d}" fill="none" stroke="#ff7a1a" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="${X(t1)}" cy="${Y(vs[vs.length - 1])}" r="5" fill="#ff7a1a"/>
+    <text x="${pad}" y="14" fill="currentColor" font-size="12" font-weight="800" opacity=".6">${f(hi)}</text>
+    <text x="${pad}" y="${H - 6}" fill="currentColor" font-size="12" font-weight="800" opacity=".6">${heure(t0)}</text>
+    <text x="${W - pad}" y="${H - 6}" text-anchor="end" fill="currentColor" font-size="12" font-weight="800" opacity=".6">${heure(t1)}</text>`;
+}
+new ResizeObserver(() => S && courbe()).observe($("chart"));
+
+/* ---------- alerte quand l'appli est ouverte ---------- */
+let audio = null;
+addEventListener("pointerdown", () => { try { audio = audio || new AudioContext(); } catch (e) {} }, {once: true});
+function bip() {
+  try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {}
+  if (!audio) return;
+  try {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = 880; g.gain.value = 0.08; o.connect(g); g.connect(audio.destination);
+    o.start(); o.stop(audio.currentTime + 0.18);
+  } catch (e) {}
+}
+function nouveauStatut(s) {
+  if (!s) return;
+  if (s.absent) { S = s; rendre(); return; }
+  if (s.now) s.maj = Date.now() / 1000 - (s.now - s.maj);     // horloge du PC -> horloge du téléphone
+  const neuf = s.annonces[0];
+  if (S && neuf && neuf.t > dernierVu && neuf.acces && neuf.etat === "actif") bip();
+  if (neuf) dernierVu = Math.max(dernierVu, neuf.t);
+  S = s;
+  rendre();
+}
+
+$("filt").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  filtre = b.dataset.f;
+  document.querySelectorAll("#filt button").forEach((x) => x.classList.toggle("on", x === b));
+  rendre();
+});
+setInterval(rendre, 1000);
+
+/* ---------- réglages ---------- */
+function appliquerReglages(r) {
+  reg = Object.assign({notif_annonces: true, notif_ventes: true, multi_min: 6, seulement_accessibles: true, seulement_afk: true}, r);
+  $("r_ann").checked = !!reg.notif_annonces; $("r_vte").checked = !!reg.notif_ventes;
+  $("r_acc").checked = !!reg.seulement_accessibles; $("r_afk").checked = !!reg.seulement_afk;
+  const sel = $("r_mm"); sel.value = String(reg.multi_min);
+  if (sel.value !== String(reg.multi_min)) sel.value = "6";
+}
+function lireForm() {
+  return {notif_annonces: $("r_ann").checked, notif_ventes: $("r_vte").checked, seulement_accessibles: $("r_acc").checked,
+    seulement_afk: $("r_afk").checked, multi_min: parseFloat($("r_mm").value)};
+}
+let envoiReg = null;
+for (const id of ["r_ann", "r_vte", "r_acc", "r_afk", "r_mm"]) $(id).addEventListener("change", () => {
+  reg = lireForm();
+  clearTimeout(envoiReg);
+  envoiReg = setTimeout(async () => {
+    appel("POST", `/api/reglages/${BOT}`, reg).then(() => {}, () => msg("Réglage pas enregistré, réessaie", true));
+  }, 400);
+});
+
+function msg(t, mauvais) { const m = $("msg"); m.textContent = t; m.style.color = mauvais ? "var(--ko)" : "var(--ok)"; }
+async function commande(cmd) {
+  msg("…");
+  try { const r = await appel("POST", `/api/cmd/${BOT}`, {cmd}); msg(r.msg || "OK"); }
+  catch (e) { msg("Le PC ne répond pas", true); }
+}
+$("bTest").onclick = () => commande("test_notif");
+$("bStop").onclick = () => {
+  const b = $("bStop");
+  if (b.dataset.sur !== "1") { b.dataset.sur = "1"; b.textContent = "Appuie encore pour arrêter"; setTimeout(() => { b.dataset.sur = ""; b.textContent = "Arrêter le bot"; }, 4000); return; }
+  b.dataset.sur = ""; b.textContent = "Arrêter le bot"; commande("arreter");
+};
+$("bStart").onclick = () => commande("lancer");
+
+/* ---------- liaison avec le PC (agent Pulse) ---------- */
+function cle() {
+  const u = new URL(location.href), k = u.searchParams.get("k");
+  if (k && /^[A-Za-z0-9]{20,40}$/.test(k)) {
+    try { localStorage.setItem("pulse_cle", k); } catch (e) {}
+    u.searchParams.delete("k"); history.replaceState(null, "", u.pathname + u.search + location.hash);
+    return k;
+  }
+  try { return localStorage.getItem("pulse_cle"); } catch (e) { return null; }
+}
+async function appel(methode, chemin, corps) {
+  if (!API) throw new Error("pas d'adresse");
+  const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 8000);
+  try {
+    const r = await fetch(API + chemin, {method: methode, signal: ctl.signal, cache: "no-store",
+      headers: Object.assign({"X-Pulse-Cle": CLE}, corps ? {"Content-Type": "application/json"} : {}),
+      body: corps ? JSON.stringify(corps) : undefined});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+async function trouverAdresse() {
+  // l'agent du PC publie son adresse sur ntfy.sh, sur un sujet que seule ta clé connaît
+  if (location.hostname.endsWith(".trycloudflare.com") || ["127.0.0.1", "localhost"].includes(location.hostname)) return location.origin;
+  try {
+    const r = await fetch(`https://ntfy.sh/pulse-${CLE}/json?poll=1&since=24h`, {cache: "no-store"});
+    const lignes = (await r.text()).trim().split("\n").filter(Boolean).map((l) => { try { return JSON.parse(l); } catch (e) { return null; } });
+    for (const m of lignes.reverse()) {
+      try { const d = JSON.parse(m.message); if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(d.url)) return d.url; } catch (e) {}
+    }
+  } catch (e) {}
+  return null;
+}
+let echecs = 0, recherche = 0, dernStats = 0;
+async function tick() {
+  if (!API || echecs >= 3) {
+    if (Date.now() - recherche < 15000) return;
+    recherche = Date.now();
+    const u = await trouverAdresse();
+    if (u) { API = u; echecs = 0; try { localStorage.setItem("pulse_api", u); } catch (e) {} }
+  }
+  if (!API) { enLigne = false; rendre(); return; }
+  try {
+    const s = await appel("GET", `/api/statut/${BOT}`);
+    echecs = 0; enLigne = true; nouveauStatut(s);
+    if (Date.now() - dernStats > 60000) {
+      dernStats = Date.now();
+      appel("GET", `/api/stats/${BOT}`).then((x) => { ST = x; rendreStats(); }, () => { dernStats = 0; });
+    }
+  } catch (e) { echecs++; if (echecs >= 2) { enLigne = false; rendre(); } }
+}
+function sansCle() {
+  document.querySelector("main").innerHTML = `<div class="card" style="margin-top:30px;text-align:center"><h2 style="justify-content:center">Lien incomplet</h2><p class="muted" style="font-weight:700">Ouvre Pulse avec ton lien personnel (celui qui finit par <b>?k=…</b>). Il n'est demandé qu'une fois sur ce téléphone.</p></div>`;
+  document.querySelector("nav").style.display = "none";
+}
+
+CLE = cle();
+if (!CLE) sansCle();
+else {
+  try { API = localStorage.getItem("pulse_api"); } catch (e) {}
+  const sujet = `pulse-${CLE}-n`;
+  $("sujet").textContent = sujet;
+  $("bNtfy").href = /android/i.test(navigator.userAgent) ? `ntfy://ntfy.sh/${sujet}` : `https://ntfy.sh/${sujet}`;
+  $("bCopy").onclick = () => navigator.clipboard.writeText(sujet).then(() => { $("bCopy").textContent = "Copié"; setTimeout(() => $("bCopy").textContent = "Copier le nom", 2000); }, () => {});
+  $("pcbox").textContent = "Ton PC fait tourner un petit programme, l'agent Pulse. Il se lance tout seul avec le bot. Si Pulse dit « PC injoignable », c'est que le PC est éteint ou en veille.";
+  tick(); setInterval(tick, 3000);
+}
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
