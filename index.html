@@ -413,7 +413,7 @@ function ligneVente(v, vendu, c) {
 }
 function fmt(v) {
   if (!v || v <= 0) return "0";
-  const i = Math.min(SUF.length - 1, Math.floor(Math.log10(v) / 3));
+  const i = Math.max(0, Math.min(SUF.length - 1, Math.floor(Math.log10(v) / 3)));
   return (v / 10 ** (3 * i)).toPrecision(3).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "") + SUF[i];
 }
 
@@ -698,7 +698,7 @@ function rendreMarche() {
     const [n, moy, mn] = der.m[k], old = il24 && il24.m[k];
     let ev = "–";
     if (old && old[1]) { const d = (moy / old[1] - 1) * 100; ev = `<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "+" : ""}${d.toFixed(0)} %</span>`; }
-    return `<tr><td>${muta([k])}</td><td class="n">${n}</td><td class="n">${fmt(moy)}</td><td class="n">${fmt(mn)}</td><td class="n">${ev}</td></tr>`;
+    return `<tr><td>${muta([k])}</td><td class="n">${n}</td><td class="n">${fmt(moy)} P</td><td class="n">${fmt(mn)} P</td><td class="n">${ev}</td></tr>`;
   }).join("") : `<tr><td colspan="5" class="empty">Pas encore de passage</td></tr>`;
   /* légende */
   const toutes = [...new Set(P.flatMap((p) => Object.keys(p.m)))].sort((a, b) => (MV[b] || 0) - (MV[a] || 0));
@@ -722,7 +722,7 @@ function courbeMarche(toutes) {
   const nb = 4;
   for (let i = 0; i <= nb; i++) {
     const yv = lo + (hi - lo) * i / nb, y = padT + (1 - i / nb) * (H - padT - padB);
-    const lab = log ? fmt(10 ** yv) : Math.round(yv);
+    const lab = log ? fmt(10 ** yv) + " P" : Math.round(yv);
     g += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".1"/><text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="11" font-weight="800" fill="currentColor" opacity=".55">${esc(lab)}</text>`;
   }
   const opt = mJours > 1 ? {day: "2-digit", month: "2-digit"} : {hour: "2-digit", minute: "2-digit"};
@@ -733,7 +733,7 @@ function courbeMarche(toutes) {
   for (const s of series) {
     const d = s.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
     const c = PAL[s.k] || "#888", last = s.pts[s.pts.length - 1];
-    g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last[0])}" cy="${Y(last[1])}" r="3.5" fill="${c}"><title>${esc(s.k)} : ${esc(log ? fmt(last[1]) : last[1])}</title></circle>`;
+    g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last[0])}" cy="${Y(last[1])}" r="3.5" fill="${c}"><title>${esc(s.k)} : ${esc(log ? fmt(last[1]) + " P" : last[1])}</title></circle>`;
   }
   svg.innerHTML = g;
 }
