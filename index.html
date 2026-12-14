@@ -118,6 +118,25 @@ section.v{display:none}section.v.on{display:block}
       <div class="chips" id="mChips"></div></div>
     <div class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
   </a>
+  <style>
+  .oeuf h2 b{font:700 26px Fredoka,sans-serif;color:var(--or);margin-left:auto}
+  .obar{height:12px;border-radius:99px;background:var(--card2);overflow:hidden;margin:2px 0 14px}
+  .obar i{display:block;height:100%;background:var(--or);border-radius:99px}
+  .mchips{display:flex;flex-wrap:wrap;gap:7px}
+  .mchips button{border:2px solid var(--line);background:transparent;border-radius:10px;padding:6px 10px;font:700 14px Fredoka,sans-serif;color:var(--mute);min-height:38px}
+  .mchips button.ok{border-color:transparent;color:#fff}
+  .ou{margin-top:14px}
+  .ou h3{font:600 16px Fredoka,sans-serif;margin:0 0 6px}
+  .ou .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);font-weight:800;font-size:14px}
+  .ou .r:first-of-type{border-top:0}
+  </style>
+  <div class="card oeuf">
+    <h2>Mon œuf <b id="oN">–</b></h2>
+    <div class="obar"><i id="oBar" style="width:0"></i></div>
+    <div class="muted" style="font-size:13px;font-weight:700;margin-bottom:8px">Touche une mutation pour dire si ton œuf l'a déjà.</div>
+    <div class="mchips" id="oChips"></div>
+    <div class="ou" id="oOu"></div>
+  </div>
   <div class="card add"><b>Ajouter un bot</b>Tes prochains bots apparaîtront ici.</div>
 </section>
 
@@ -400,7 +419,7 @@ function etatAnn(a) {
 function ligneAnn(a) {
   const cls = a.zone == null ? "" : a.acces ? "ok" : "ko";
   return `<div class="ann"><div class="zb ${cls}">${a.zone ?? "?"}</div>
-    <div><div class="t">${muta(a.muts)} <span>${esc(a.multi)}</span></div>
+    <div><div class="t">${muta(a.muts)} <span>${esc(a.multi)}</span>${a.souhait ? ` <span class="tag" style="background:var(--or);color:#fff">Pour ton œuf</span>` : ""}</div>
     <div class="s">${esc(a.fruit || "Fruit")} · ${esc(a.zone_nom)}${!a.acces && a.requis ? " · il faut " + esc(a.requis) : ""}</div></div>
     <div class="r">${etatAnn(a)}<span class="muted">${heure(a.t)}</span></div></div>`;
 }
@@ -750,6 +769,39 @@ $("mStart").onclick = () => cmdMarche("lancer");
 $("mStop").onclick = () => cmdMarche("arreter");
 setInterval(tickMarche, 5000);
 
+/* ---------- mon œuf ---------- */
+const TOUTES = ["Shiny","Wet","Electric","Chocolate","Gold","Toxic","Diamond","Rainbow","Volcanic","Dark Matter","Frozen","Void","Astral","Divine","Giant"];
+var OEUF = null, dernOeuf = 0;
+function chargerOeuf() {
+  if (!API || !CLE || Date.now() - dernOeuf < 60000) return;
+  dernOeuf = Date.now();
+  appel("GET", "/api/oeuf").then((o) => { OEUF = o; rendreOeuf(); }, () => { dernOeuf = 0; });
+}
+function rendreOeuf() {
+  if (!OEUF) return;
+  const pos = new Set(OEUF.possedees || []);
+  $("oN").textContent = `${pos.size}/15`;
+  $("oBar").style.width = (pos.size / 15 * 100) + "%";
+  $("oChips").innerHTML = TOUTES.map((m) => `<button data-m="${esc(m)}" class="${pos.has(m) ? "ok" : ""}" style="${pos.has(m) ? `background:${MCOL[m] || "#7a8a99"}` : ""}">${pos.has(m) ? "✓ " : ""}${esc(m)}</button>`).join("");
+  const manque = TOUTES.filter((m) => !pos.has(m)), now = Date.now() / 1000;
+  const ann = S && !S.absent ? S.annonces.filter((a) => a.etat === "actif" && now < a.fin && a.muts.some((m) => manque.includes(m))) : [];
+  const mar = (MA && MA.en_vente_souhaits || []).filter((d) => d.muta.split(" + ").some((m) => manque.includes(m)));
+  $("oOu").innerHTML = !manque.length ? `<div class="empty">Œuf au max !</div>` :
+    `<h3>Où trouver ${manque.map(esc).join(", ")}</h3>` +
+    (ann.map((a) => `<div class="r">${muta(a.muts)} <span>${esc(a.fruit || "Fruit")} · zone ${a.zone ?? "?"}</span> ${etatAnn(a)}</div>`).join("") +
+     mar.map((d) => `<div class="r">${muta(d.muta.split(" + "))} <span>${esc(d.fruit || "?")} au Market</span> <span class="tag ok">${esc(fmt(d.prix))} P · x${d.n}</span></div>`).join("")
+     || `<div class="r muted">Rien pour l'instant : tu seras prévenu dès qu'une annonce ou une vente arrive.</div>`);
+}
+$("oChips").addEventListener("click", async (e) => {
+  const b = e.target.closest("button"); if (!b || !OEUF) return;
+  const pos = new Set(OEUF.possedees || []), m = b.dataset.m;
+  pos.has(m) ? pos.delete(m) : pos.add(m);
+  OEUF = {possedees: TOUTES.filter((x) => pos.has(x))};
+  rendreOeuf();
+  try { await appel("POST", "/api/oeuf", OEUF); } catch (err) { dernOeuf = 0; }
+});
+setInterval(() => { chargerOeuf(); rendreOeuf(); }, 5000);
+
 CLE = cle();
 if (!CLE) sansCle();
 else {
@@ -759,7 +811,7 @@ else {
   $("bNtfy").href = /android/i.test(navigator.userAgent) ? `ntfy://ntfy.sh/${sujet}` : `https://ntfy.sh/${sujet}`;
   $("bCopy").onclick = () => navigator.clipboard.writeText(sujet).then(() => { $("bCopy").textContent = "Copié"; setTimeout(() => $("bCopy").textContent = "Copier le nom", 2000); }, () => {});
   $("pcbox").textContent = "Ton PC fait tourner un petit programme, l'agent Pulse. Il se lance tout seul avec le bot. Si Pulse dit « PC injoignable », c'est que le PC est éteint ou en veille.";
-  tick(); setInterval(tick, 3000); setTimeout(tickMarche, 1500);
+  tick(); setInterval(tick, 3000); setTimeout(tickMarche, 1500); setTimeout(chargerOeuf, 1500);
 }
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
