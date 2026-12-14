@@ -137,6 +137,43 @@ section.v{display:none}section.v.on{display:block}
     <div class="mchips" id="oChips"></div>
     <div class="ou" id="oOu"></div>
   </div>
+  <style>
+  .ach .row{flex-wrap:wrap}
+  .ach input[type=number]{width:120px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px;font-size:16px;font-weight:800}
+  .conseil{margin-top:12px;padding:14px;border-radius:14px;background:var(--or2);font-weight:800}
+  .conseil b{display:block;font:600 20px Fredoka,sans-serif;color:var(--or);margin-bottom:4px}
+  .ech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ech h3{font:600 16px Fredoka,sans-serif;margin:0 0 6px}
+  .it{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+  .it select{flex:1;min-width:0;min-height:40px;font-size:14px;padding:0 6px}
+  .it input{width:52px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);text-align:center;font-weight:800;font-size:16px}
+  .it button,.addit{border:0;background:var(--card2);border-radius:10px;min-height:40px;min-width:40px;font-weight:800}
+  .tot{font:600 22px Fredoka,sans-serif;margin-top:6px}
+  .verdict{margin-top:12px;padding:12px;border-radius:14px;font-weight:800;text-align:center}
+  </style>
+  <div class="card ach">
+    <h2>Prochain achat</h2>
+    <div class="row"><label for="pSolde" style="font-weight:800">Mes P :</label><input type="number" id="pSolde" min="0" inputmode="numeric" placeholder="425"></div>
+    <div class="set"><label for="aEng">J'ai l'Engrais du Garden<small>Chance x1,5 · 1 000 P</small></label><input class="sw" type="checkbox" id="aEng"></div>
+    <div class="set"><label for="aArr">J'ai l'Arrosoir du Garden<small>Tirage toutes les 4 min au lieu de 5 · 800 P</small></label><input class="sw" type="checkbox" id="aArr"></div>
+    <div class="conseil" id="aCons">…</div>
+    <div class="muted" style="font-size:12px;font-weight:700;margin-top:8px">Prix du Garden d'après un guide du jeu, à vérifier en jeu.</div>
+  </div>
+  <div class="card">
+    <h2>Valeur d'un échange</h2>
+    <div class="ech">
+      <div><h3>Je donne</h3><div id="eD"></div><button class="addit" data-c="eD">+ Ajouter</button><div class="tot" id="tD">0 P</div></div>
+      <div><h3>Je reçois</h3><div id="eR"></div><button class="addit" data-c="eR">+ Ajouter</button><div class="tot" id="tR">0 P</div></div>
+    </div>
+    <div class="verdict" id="eV" hidden></div>
+    <div class="muted" style="font-size:12px;font-weight:700;margin-top:8px">Valeurs = prix moyen du Market relevé par le bot Marché.</div>
+  </div>
+  <div class="card">
+    <h2>Bilan de la semaine</h2>
+    <p class="muted" style="margin:0 0 10px;font-weight:700;font-size:14px">Envoyé tout seul chaque dimanche à 19 h sur ton téléphone.</p>
+    <button class="btn sec" id="bBilan">Voir le bilan maintenant</button>
+    <pre id="bilanTxt" style="white-space:pre-wrap;font:700 15px/1.6 Nunito,sans-serif;margin:12px 0 0" hidden></pre>
+  </div>
   <div class="card add"><b>Ajouter un bot</b>Tes prochains bots apparaîtront ici.</div>
 </section>
 
@@ -775,7 +812,7 @@ var OEUF = null, dernOeuf = 0;
 function chargerOeuf() {
   if (!API || !CLE || Date.now() - dernOeuf < 60000) return;
   dernOeuf = Date.now();
-  appel("GET", "/api/oeuf").then((o) => { OEUF = o; rendreOeuf(); }, () => { dernOeuf = 0; });
+  appel("GET", "/api/oeuf").then((o) => { OEUF = o; rendreOeuf(); rendreAchat(); }, () => { dernOeuf = 0; });
 }
 function rendreOeuf() {
   if (!OEUF) return;
@@ -796,11 +833,88 @@ $("oChips").addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b || !OEUF) return;
   const pos = new Set(OEUF.possedees || []), m = b.dataset.m;
   pos.has(m) ? pos.delete(m) : pos.add(m);
-  OEUF = {possedees: TOUTES.filter((x) => pos.has(x))};
-  rendreOeuf();
-  try { await appel("POST", "/api/oeuf", OEUF); } catch (err) { dernOeuf = 0; }
+  const possedees = TOUTES.filter((x) => pos.has(x));
+  OEUF = Object.assign({}, OEUF, {possedees});
+  rendreOeuf(); rendreAchat();
+  try { await appel("POST", "/api/oeuf", {possedees}); } catch (err) { dernOeuf = 0; }
 });
 setInterval(() => { chargerOeuf(); rendreOeuf(); }, 5000);
+
+/* ---------- prochain achat ---------- */
+function rendreAchat() {
+  if (!OEUF) return;
+  const a = OEUF.achats || {}, p = OEUF.p;
+  if (document.activeElement !== $("pSolde")) $("pSolde").value = p ?? "";
+  $("aEng").checked = !!a.engrais; $("aArr").checked = !!a.arrosoir;
+  const manque = TOUTES.filter((m) => !(OEUF.possedees || []).includes(m));
+  const offres = (MA && MA.en_vente_souhaits || []).filter((d) => d.muta.split(" + ").some((m) => manque.includes(m))).sort((x, y) => x.prix - y.prix);
+  const choix = [];
+  if (offres.length) choix.push({nom: `${offres[0].fruit} ${offres[0].muta} au Market`, prix: offres[0].prix, pourquoi: "Une mutation qui manque à ton œuf : c'est ce qui te rapproche le plus d'un pet qui rapporte gros."});
+  if (!a.engrais) choix.push({nom: "Engrais du Mutation Garden", prix: 1000, pourquoi: "Plus de chance d'avoir une mutation rare à chaque tirage du Garden."});
+  if (!a.arrosoir) choix.push({nom: "Arrosoir du Mutation Garden", prix: 800, pourquoi: "Un tirage toutes les 4 min au lieu de 5 : 25 % de tirages en plus."});
+  let h = "";
+  if (p == null || p === "") h = "Indique combien de P tu as pour avoir un conseil.";
+  else if (!choix.length) h = "<b>Rien d'urgent</b>Garde tes P pour la prochaine mutation qui manque à ton œuf.";
+  else {
+    const c = choix.find((x) => x.prix <= p);
+    if (c) h = `<b>Achète : ${esc(c.nom)}</b>${esc(fmt(c.prix))} P · ${esc(c.pourquoi)}`;
+    else {
+      const c2 = choix[0], reste = c2.prix - p;
+      h = `<b>Économise pour : ${esc(c2.nom)}</b>Il te manque ${esc(fmt(reste))} P, soit environ ${esc(duree(reste * 60))} de jeu à 1 P/min. ${esc(c2.pourquoi)}`;
+    }
+  }
+  $("aCons").innerHTML = h;
+}
+async function sauverAchat(extra) {
+  OEUF = Object.assign({}, OEUF, extra);
+  rendreAchat();
+  try { await appel("POST", "/api/oeuf", extra); } catch (e) { dernOeuf = 0; }
+}
+let tP = null;
+$("pSolde").addEventListener("input", () => { clearTimeout(tP); tP = setTimeout(() => sauverAchat({p: parseInt($("pSolde").value || "0", 10)}), 600); });
+$("aEng").addEventListener("change", () => sauverAchat({achats: {engrais: $("aEng").checked, arrosoir: $("aArr").checked}}));
+$("aArr").addEventListener("change", () => sauverAchat({achats: {engrais: $("aEng").checked, arrosoir: $("aArr").checked}}));
+
+/* ---------- valeur d'un échange ---------- */
+function valeurs() {
+  const P = MA && MA.points || [], der = P[P.length - 1];
+  return der ? der.m : {};
+}
+function ligneEch(c) {
+  const v = valeurs(), noms = Object.keys(v).sort((a, b) => (v[b][1] || 0) - (v[a][1] || 0));
+  const d = document.createElement("div"); d.className = "it";
+  d.innerHTML = `<select aria-label="Objet"><option value="P">P (points)</option>${noms.map((n) => `<option value="${esc(n)}">${esc(n)} · ${esc(fmt(v[n][1]))} P</option>`).join("")}</select><input type="number" min="1" value="1" aria-label="Quantité" inputmode="numeric"><button aria-label="Retirer">×</button>`;
+  d.querySelector("button").onclick = () => { d.remove(); calculEch(); };
+  d.addEventListener("input", calculEch);
+  $(c).appendChild(d); calculEch();
+}
+function total(c) {
+  const v = valeurs(); let t = 0;
+  $(c).querySelectorAll(".it").forEach((d) => {
+    const k = d.querySelector("select").value, n = +d.querySelector("input").value || 0;
+    t += k === "P" ? n : (v[k] ? v[k][1] * n : 0);
+  });
+  return t;
+}
+function calculEch() {
+  const d = total("eD"), r = total("eR");
+  $("tD").textContent = fmt(d) + " P"; $("tR").textContent = fmt(r) + " P";
+  const V = $("eV");
+  if (!d && !r) { V.hidden = true; return; }
+  V.hidden = false;
+  const diff = r - d, pct = d ? diff / d * 100 : 100;
+  if (Math.abs(pct) < 10) { V.textContent = "Échange équilibré"; V.style.background = "var(--card2)"; }
+  else if (diff > 0) { V.textContent = `Bon pour toi : +${fmt(diff)} P (${pct.toFixed(0)} %)`; V.style.background = "color-mix(in srgb,var(--ok) 22%,transparent)"; }
+  else { V.textContent = `Tu perds ${fmt(-diff)} P (${pct.toFixed(0)} %) : refuse ou demande plus`; V.style.background = "color-mix(in srgb,var(--ko) 22%,transparent)"; }
+}
+document.querySelectorAll(".addit").forEach((b) => b.onclick = () => { if (!MA) { dernMarche = 0; tickMarche(); } ligneEch(b.dataset.c); });
+
+/* ---------- bilan ---------- */
+$("bBilan").onclick = async () => {
+  const t = $("bilanTxt"); t.hidden = false; t.textContent = "…";
+  try { t.textContent = (await appel("GET", "/api/bilan")).texte; } catch (e) { t.textContent = "Le PC ne répond pas"; }
+};
+setInterval(rendreAchat, 5000);
 
 CLE = cle();
 if (!CLE) sansCle();
