@@ -112,7 +112,48 @@ section.v{display:none}section.v.on{display:block}
       <div class="chips" id="bChips"></div></div>
     <div class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
   </a>
+  <a class="bot" href="#ma-graph">
+    <div class="ic" style="background:linear-gradient(160deg,#3b8cff,#2a5fd8)"><svg viewBox="0 0 24 24"><path d="M3 20h18v2H3zM4 17l5-6 4 3 6-8 1.6 1.2-7.2 9.6-4-3L5.6 18.2z"/></svg></div>
+    <div><b>Marché</b><div class="l"><span><i id="mDot"></i><span id="mEtat">Connexion…</span></span></div>
+      <div class="chips" id="mChips"></div></div>
+    <div class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
+  </a>
   <div class="card add"><b>Ajouter un bot</b>Tes prochains bots apparaîtront ici.</div>
+</section>
+
+<style>
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.seg button{border:0;border-radius:99px;padding:8px 13px;min-height:38px;font-weight:800;background:var(--card2);font-size:14px}
+.seg button.on{background:var(--ink);color:var(--bg)}
+#mchart{width:100%;height:280px;display:block}
+.leg2{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.leg2 button{border:2px solid transparent;border-radius:99px;padding:6px 11px;font:800 13px Nunito,sans-serif;background:var(--card2);display:inline-flex;align-items:center;gap:6px}
+.leg2 button i{width:11px;height:11px;border-radius:50%}
+.leg2 button.off{opacity:.38}
+.mt{width:100%;border-collapse:collapse;font-size:14px}
+.mt th{text-align:left;color:var(--mute);font-size:12px;font-weight:800;padding:6px 4px}
+.mt td{padding:9px 4px;border-top:1px solid var(--line);font-weight:800}
+.mt td.n{text-align:right;white-space:nowrap}.mt th.n{text-align:right}
+.up{color:light-dark(#b42318,#ff8a8d)}.down{color:light-dark(#137a37,#5fe08a)}
+</style>
+<section class="v" id="v-marche">
+  <div class="card">
+    <h2>Prix du marché <small id="mMaj"></small></h2>
+    <div class="seg" id="mMetric"><button data-m="moy" class="on">Prix moyen</button><button data-m="min">Moins cher</button><button data-m="n">Nombre d'annonces</button></div>
+    <div class="seg" id="mPer"><button data-p="1">24 h</button><button data-p="7" class="on">7 jours</button><button data-p="30">30 jours</button></div>
+    <svg id="mchart" role="img" aria-label="Prix par mutation dans le temps"></svg>
+    <div class="leg2" id="mLeg"></div>
+  </div>
+  <div class="card">
+    <h2>Dernier passage <small id="mFr"></small></h2>
+    <div class="scroll"><table class="mt"><thead><tr><th>Mutation</th><th class="n">Annonces</th><th class="n">Prix moyen</th><th class="n">Moins cher</th><th class="n">24 h</th></tr></thead><tbody id="mTab"></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>Bot Marché</h2>
+    <div class="pcbox" id="mBox">…</div>
+    <div class="acts"><button class="btn sec" id="mStart">Lancer</button><button class="btn red" id="mStop">Arrêter</button></div>
+    <div id="mMsg" style="min-height:22px;font-weight:800;font-size:14px;margin-top:10px"></div>
+  </div>
 </section>
 
 <section class="v" id="v-accueil">
@@ -311,16 +352,17 @@ let dernierVu = 0;
 let reg = null;
 
 /* ---------- navigation ---------- */
-const vues = ["bots", "accueil", "fruit", "ventes", "reglages"];
-const HASH = {"fa-accueil": "accueil", "fa-fruits": "fruit", "fa-ventes": "ventes", "fa-reglages": "reglages"};
+const vues = ["bots", "accueil", "fruit", "ventes", "reglages", "marche"];
+const HASH = {"fa-accueil": "accueil", "fa-fruits": "fruit", "fa-ventes": "ventes", "fa-reglages": "reglages", "ma-graph": "marche"};
 function route() {
   const v = HASH[location.hash.slice(1)] || "bots";
   for (const x of vues) $("v-" + x).classList.toggle("on", x === v);
   document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.v === v));
   const home = v === "bots";
-  document.body.classList.toggle("home", home);
+  document.body.classList.toggle("home", home || v === "marche");
   $("back").hidden = home; $("logo").style.display = home ? "" : "none";
-  $("titre").textContent = home ? "Pulse" : "Fruit Alert";
+  $("titre").textContent = home ? "Pulse" : v === "marche" ? "Marché" : "Fruit Alert";
+  if (v === "marche") { dernMarche = 0; tickMarche(); }
   window.scrollTo(0, 0);
 }
 $("back").onclick = () => { location.hash = "bots"; };
@@ -625,6 +667,89 @@ function sansCle() {
   document.querySelector("nav").style.display = "none";
 }
 
+/* ---------- bot Marché ---------- */
+var dernMarche = 0, MA = null, mMetric = "moy", mJours = 7, mCache = new Set();
+const PAL = {Shiny:"#b98cff",Wet:"#3fa3ff",Electric:"#e0b400",Chocolate:"#a0683e",Gold:"#d9a400",Toxic:"#3fbf2f",Diamond:"#2bb7d6",
+  Rainbow:"#ff4fa3",Volcanic:"#ff5a1f","Dark Matter":"#7b4ad8",Frozen:"#5fc4f0",Void:"#00c2a8",Astral:"#ff5fc8",Divine:"#e8b84a",Giant:"#7a8a99",Normal:"#9aa3ad"};
+const MV = {Normal:1,Shiny:1.4,Wet:1.4,Electric:1.8,Chocolate:1.9,Gold:2,Toxic:2.5,Diamond:4,Rainbow:6,Giant:6,Volcanic:10,"Dark Matter":10,Frozen:12,Void:20,Astral:40,Divine:50};
+function tickMarche() {
+  if (!API || !CLE) return;
+  if (Date.now() - dernMarche < 60000) return;
+  dernMarche = Date.now();
+  appel("GET", `/api/marche?jours=${mJours}`).then((x) => { MA = x; rendreMarche(); }, () => { dernMarche = 0; });
+}
+function rendreMarche() {
+  if (!MA) return;
+  const now = Date.now() / 1000, age = MA.maj ? (MA.now - MA.maj) : Infinity;
+  const vivant = age < 150, etat = MA.etat || "";
+  $("mDot").className = vivant ? (etat === "market fermé" || etat === "erreur" || etat === "ldplayer éteint" ? "off" : "on") : "off";
+  $("mEtat").textContent = !MA.maj ? "Jamais lancé" : !vivant ? "Arrêté" :
+    etat === "scan" ? "Scan en cours…" : etat === "attente" ? "Surveille le marché" : etat.charAt(0).toUpperCase() + etat.slice(1);
+  const P = MA.points || [], der = P[P.length - 1];
+  $("mChips").innerHTML = der ? `<span class="chip">${Object.keys(der.m).length} mutations</span><span class="chip">passage ${esc(depuis(MA.now - der.t))}</span>` : "";
+  $("mMaj").textContent = der ? "dernier passage " + depuis(MA.now - der.t) : "";
+  $("mBox").textContent = !MA.maj ? "Le bot Marché va démarrer tout seul avec l'agent du PC."
+    : (MA.message ? MA.message + ". " : "") + "Il utilise le LDPlayer « claude-ai », Market ouvert sur l'onglet Acheter, et refait un tour toutes les 5 minutes.";
+  /* tableau du dernier passage */
+  const il24 = P.filter((p) => p.t <= (der ? der.t : now) - 86400).pop();
+  const mutas = der ? Object.keys(der.m).sort((a, b) => (MV[b] || 0) - (MV[a] || 0)) : [];
+  $("mFr").textContent = der ? `${der.fruits} fruits regardés` : "";
+  $("mTab").innerHTML = mutas.length ? mutas.map((k) => {
+    const [n, moy, mn] = der.m[k], old = il24 && il24.m[k];
+    let ev = "–";
+    if (old && old[1]) { const d = (moy / old[1] - 1) * 100; ev = `<span class="${d > 0 ? "up" : "down"}">${d > 0 ? "+" : ""}${d.toFixed(0)} %</span>`; }
+    return `<tr><td>${muta([k])}</td><td class="n">${n}</td><td class="n">${fmt(moy)}</td><td class="n">${fmt(mn)}</td><td class="n">${ev}</td></tr>`;
+  }).join("") : `<tr><td colspan="5" class="empty">Pas encore de passage</td></tr>`;
+  /* légende */
+  const toutes = [...new Set(P.flatMap((p) => Object.keys(p.m)))].sort((a, b) => (MV[b] || 0) - (MV[a] || 0));
+  $("mLeg").innerHTML = toutes.map((k) => `<button data-k="${esc(k)}" class="${mCache.has(k) ? "off" : ""}"><i style="background:${PAL[k] || "#888"}"></i>${esc(k)}</button>`).join("");
+  courbeMarche(toutes);
+}
+function courbeMarche(toutes) {
+  const svg = $("mchart"), W = svg.clientWidth || 320, H = 280, padL = 46, padR = 10, padT = 10, padB = 26;
+  const P = (MA && MA.points || []).filter((p) => p.t > MA.now - mJours * 86400);
+  const idx = mMetric === "moy" ? 1 : mMetric === "min" ? 2 : 0, log = idx > 0;
+  const series = toutes.filter((k) => !mCache.has(k)).map((k) => ({k, pts: P.filter((p) => p.m[k] && p.m[k][idx] > 0).map((p) => [p.t, p.m[k][idx]])})).filter((s) => s.pts.length);
+  if (!series.length) { svg.innerHTML = `<text x="${W / 2}" y="140" text-anchor="middle" fill="currentColor" opacity=".5" font-weight="700">Le graphique se remplit après quelques passages</text>`; return; }
+  const ts = series.flatMap((s) => s.pts.map((p) => p[0])), vs = series.flatMap((s) => s.pts.map((p) => p[1]));
+  const t0 = Math.min(...ts), t1 = Math.max(...ts, t0 + 60);
+  const tr = (v) => log ? Math.log10(v) : v;
+  let lo = Math.min(...vs.map(tr)), hi = Math.max(...vs.map(tr));
+  if (hi - lo < (log ? 1 : 1)) { lo -= log ? 0.5 : 1; hi += log ? 0.5 : 1; }
+  if (!log) lo = 0;
+  const X = (t) => padL + (t - t0) / (t1 - t0) * (W - padL - padR), Y = (v) => padT + (1 - (tr(v) - lo) / (hi - lo)) * (H - padT - padB);
+  let g = "";
+  const nb = 4;
+  for (let i = 0; i <= nb; i++) {
+    const yv = lo + (hi - lo) * i / nb, y = padT + (1 - i / nb) * (H - padT - padB);
+    const lab = log ? fmt(10 ** yv) : Math.round(yv);
+    g += `<line x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}" stroke="currentColor" opacity=".1"/><text x="${padL - 6}" y="${y + 4}" text-anchor="end" font-size="11" font-weight="800" fill="currentColor" opacity=".55">${esc(lab)}</text>`;
+  }
+  const opt = mJours > 1 ? {day: "2-digit", month: "2-digit"} : {hour: "2-digit", minute: "2-digit"};
+  for (let i = 0; i <= 3; i++) {
+    const t = t0 + (t1 - t0) * i / 3;
+    g += `<text x="${X(t)}" y="${H - 6}" text-anchor="${i === 0 ? "start" : i === 3 ? "end" : "middle"}" font-size="11" font-weight="800" fill="currentColor" opacity=".55">${new Date(t * 1000).toLocaleString("fr-FR", opt)}</text>`;
+  }
+  for (const s of series) {
+    const d = s.pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+    const c = PAL[s.k] || "#888", last = s.pts[s.pts.length - 1];
+    g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(last[0])}" cy="${Y(last[1])}" r="3.5" fill="${c}"><title>${esc(s.k)} : ${esc(log ? fmt(last[1]) : last[1])}</title></circle>`;
+  }
+  svg.innerHTML = g;
+}
+$("mLeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; mCache.has(k) ? mCache.delete(k) : mCache.add(k); rendreMarche(); });
+$("mMetric").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mMetric = b.dataset.m; document.querySelectorAll("#mMetric button").forEach((x) => x.classList.toggle("on", x === b)); rendreMarche(); });
+$("mPer").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mJours = +b.dataset.p; document.querySelectorAll("#mPer button").forEach((x) => x.classList.toggle("on", x === b)); dernMarche = 0; tickMarche(); });
+new ResizeObserver(() => MA && rendreMarche()).observe($("mchart"));
+async function cmdMarche(cmd) {
+  $("mMsg").textContent = "…";
+  try { const r = await appel("POST", "/api/cmd/marche", {cmd}); $("mMsg").textContent = r.msg || "OK"; dernMarche = 0; setTimeout(tickMarche, 3000); }
+  catch (e) { $("mMsg").textContent = "Le PC ne répond pas"; }
+}
+$("mStart").onclick = () => cmdMarche("lancer");
+$("mStop").onclick = () => cmdMarche("arreter");
+setInterval(tickMarche, 5000);
+
 CLE = cle();
 if (!CLE) sansCle();
 else {
@@ -634,7 +759,7 @@ else {
   $("bNtfy").href = /android/i.test(navigator.userAgent) ? `ntfy://ntfy.sh/${sujet}` : `https://ntfy.sh/${sujet}`;
   $("bCopy").onclick = () => navigator.clipboard.writeText(sujet).then(() => { $("bCopy").textContent = "Copié"; setTimeout(() => $("bCopy").textContent = "Copier le nom", 2000); }, () => {});
   $("pcbox").textContent = "Ton PC fait tourner un petit programme, l'agent Pulse. Il se lance tout seul avec le bot. Si Pulse dit « PC injoignable », c'est que le PC est éteint ou en veille.";
-  tick(); setInterval(tick, 3000);
+  tick(); setInterval(tick, 3000); setTimeout(tickMarche, 1500);
 }
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
