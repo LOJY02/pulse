@@ -991,6 +991,11 @@ function rendreAchat() {
   const am = (S && S.amelios) || {};
   const liste = ["engrais", "arrosoir"].map((k) => am[k]).filter(Boolean);
   const tr = am.entrainement;
+  const ligneXp = S && S.xp_max
+    ? `<div class="set"><label>Meilleur fruit porté<small>XP donné à l'œuf par le meilleur fruit que le bot t'a vu porter`
+      + (S.xp_dernier ? ` · dernier : ${esc(fmt(S.xp_dernier))} XP` : "") + `</small></label>`
+      + `<b style="font-weight:800;white-space:nowrap">${esc(fmt(S.xp_max))} XP</b></div>`
+    : "";
   const ligneTr = tr ? `<div class="set"><label>${esc(tr.nom)} · niveau ${tr.lv}`
       + `<small>${esc(tr.effet || "")} · <b>$${esc(fmt(tr.prix))}</b>`
       + (S && S.argent ? ` · tu as $${esc(S.argent_txt || "")}`
@@ -998,7 +1003,7 @@ function rendreAchat() {
       + (S && S.entrainement && S.entrainement.dans_s ? ` · à ton rythme actuel : <b>${esc(duree(S.entrainement.dans_s))}</b>` : "")
       + (S && S.argent_par_h ? ` (+$${esc(fmt(S.argent_par_h))}/h)` : "")
       + `</small></label><b style="font-weight:800;white-space:nowrap">Lv ${tr.lv} → ${tr.lv_suivant}</b></div>` : "";
-  $("aNiv").innerHTML = ligneTr + (liste.length
+  $("aNiv").innerHTML = ligneXp + ligneTr + (liste.length
     ? liste.map((u) => `<div class="set"><label>${esc(u.nom)} · niveau ${u.lv}<small>${esc(u.effet || "niveau suivant")} · ${esc(fmt(u.prix))} P</small></label><b style="font-weight:800;white-space:nowrap">Lv ${u.lv} → ${u.lv_suivant}</b></div>`).join("")
     : `<div class="set"><label>Niveaux du Garden<small>Passe devant les panneaux Engrais / Arrosoir une fois : le bot lit le niveau et le prix du moment.</small></label></div>`);
   const manque = TOUTES.filter((m) => !(OEUF.possedees || []).includes(m));
