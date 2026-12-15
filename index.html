@@ -245,8 +245,7 @@ section.v{display:none}section.v.on{display:block}
   <div class="card ach">
     <h2>Prochain achat</h2>
     <div class="row"><label for="pSolde" style="font-weight:800">Mes P :</label><input type="number" id="pSolde" min="0" inputmode="numeric" placeholder="425"></div>
-    <div class="set"><label for="aEng">J'ai l'Engrais du Garden<small>Chance x1,5 · 1 000 P</small></label><input class="sw" type="checkbox" id="aEng"></div>
-    <div class="set"><label for="aArr">J'ai l'Arrosoir du Garden<small>Tirage toutes les 4 min au lieu de 5 · 800 P</small></label><input class="sw" type="checkbox" id="aArr"></div>
+    <div id="aNiv"></div>
     <div class="conseil" id="aCons">…</div>
     <div class="muted" style="font-size:12px;font-weight:700;margin-top:8px">Prix du Garden d'après un guide du jeu, à vérifier en jeu.</div>
   </div>
@@ -904,19 +903,25 @@ setInterval(() => { chargerOeuf(); rendreOeuf(); }, 5000);
 /* ---------- prochain achat ---------- */
 function rendreAchat() {
   if (!OEUF) return;
-  const a = OEUF.achats || {}, p = OEUF.p;
+  const p = OEUF.p;
   if (document.activeElement !== $("pSolde")) $("pSolde").value = p ?? "";
-  $("aEng").checked = !!a.engrais; $("aArr").checked = !!a.arrosoir;
+  /* niveaux et prix lus sur les panneaux du Garden : chaque niveau coûte plus cher */
+  const am = (S && S.amelios) || {};
+  const liste = ["engrais", "arrosoir"].map((k) => am[k]).filter(Boolean);
+  $("aNiv").innerHTML = liste.length
+    ? liste.map((u) => `<div class="set"><label>${esc(u.nom)} · niveau ${u.lv}<small>${esc(u.effet || "niveau suivant")} · ${esc(fmt(u.prix))} P</small></label><b style="font-weight:800;white-space:nowrap">Lv ${u.lv} → ${u.lv_suivant}</b></div>`).join("")
+    : `<div class="set"><label>Niveaux du Garden<small>Passe devant les panneaux Engrais / Arrosoir une fois : le bot lit le niveau et le prix du moment.</small></label></div>`;
   const manque = TOUTES.filter((m) => !(OEUF.possedees || []).includes(m));
   const offres = (MA && MA.en_vente_souhaits || []).filter((d) => d.muta.split(" + ").some((m) => manque.includes(m))).sort((x, y) => x.prix - y.prix);
   const choix = [];
   if (offres.length) choix.push({nom: `${offres[0].fruit} ${offres[0].muta} au Market`, prix: offres[0].prix, pourquoi: "Une mutation qui manque à ton œuf : c'est ce qui te rapproche le plus d'un pet qui rapporte gros."});
-  if (!a.engrais) choix.push({nom: "Engrais du Mutation Garden", prix: 1000, pourquoi: "Plus de chance d'avoir une mutation rare à chaque tirage du Garden."});
-  if (!a.arrosoir) choix.push({nom: "Arrosoir du Mutation Garden", prix: 800, pourquoi: "Un tirage toutes les 4 min au lieu de 5 : 25 % de tirages en plus."});
+  for (const u of liste) choix.push({nom: `${u.nom} du Garden, niveau ${u.lv_suivant}`, prix: u.prix,
+    pourquoi: (u.effet ? u.effet + ". " : "") + "Le niveau d'après coûtera plus cher, donc chaque niveau pris tôt se rentabilise plus longtemps."});
   let h = "";
   if (p == null || p === "") h = "Indique combien de P tu as pour avoir un conseil.";
   else if (!choix.length) h = "<b>Rien d'urgent</b>Garde tes P pour la prochaine mutation qui manque à ton œuf.";
   else {
+    choix.sort((a, b) => a.prix - b.prix);
     const c = choix.find((x) => x.prix <= p);
     if (c) h = `<b>Achète : ${esc(c.nom)}</b>${esc(fmt(c.prix))} P · ${esc(c.pourquoi)}`;
     else {
@@ -933,8 +938,6 @@ async function sauverAchat(extra) {
 }
 let tP = null;
 $("pSolde").addEventListener("input", () => { clearTimeout(tP); tP = setTimeout(() => sauverAchat({p: parseInt($("pSolde").value || "0", 10)}), 600); });
-$("aEng").addEventListener("change", () => sauverAchat({achats: {engrais: $("aEng").checked, arrosoir: $("aArr").checked}}));
-$("aArr").addEventListener("change", () => sauverAchat({achats: {engrais: $("aEng").checked, arrosoir: $("aArr").checked}}));
 
 /* ---------- valeur d'un échange ---------- */
 function valeurs() {
