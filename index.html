@@ -158,6 +158,7 @@ section.v{display:none}section.v.on{display:block}
   <div class="card">
     <h2>Prix du marché <small id="mMaj"></small></h2>
     <div class="seg" id="mMetric"><button data-m="moy" class="on">Prix moyen</button><button data-m="min">Moins cher</button><button data-m="n">Nombre d'annonces</button></div>
+    <div class="seg" id="mMode"><button data-mo="seul" class="on">Mutations seules</button><button data-mo="combo">Combos entiers</button></div>
     <div class="seg" id="mPer"><button data-p="1">24 h</button><button data-p="7" class="on">7 jours</button><button data-p="30">30 jours</button></div>
     <svg id="mchart" role="img" aria-label="Prix par mutation dans le temps"></svg>
     <div class="leg2" id="mLeg"></div>
@@ -750,6 +751,25 @@ var dernMarche = 0, MA = null, mMetric = "moy", mJours = 7, mCache = new Set();
 const PAL = {Shiny:"#b98cff",Wet:"#3fa3ff",Electric:"#e0b400",Chocolate:"#a0683e",Gold:"#d9a400",Toxic:"#3fbf2f",Diamond:"#2bb7d6",
   Rainbow:"#ff4fa3",Volcanic:"#ff5a1f","Dark Matter":"#7b4ad8",Frozen:"#5fc4f0",Void:"#00c2a8",Astral:"#ff5fc8",Divine:"#e8b84a",Giant:"#7a8a99",Normal:"#9aa3ad"};
 const MV = {Normal:1,Shiny:1.4,Wet:1.4,Electric:1.8,Chocolate:1.9,Gold:2,Toxic:2.5,Diamond:4,Rainbow:6,Giant:6,Volcanic:10,"Dark Matter":10,Frozen:12,Void:20,Astral:40,Divine:50};
+let mMode = "seul", MP = [];
+/* Un fruit « Electric + Frozen » compte dans la courbe Electric ET dans la courbe Frozen. */
+function agrege(m) {
+  const out = {};
+  for (const k in m) {
+    const v = m[k], n = v[0] || 0, moy = v[1] || 0, mn = v[2] || 0;
+    for (const part of String(k).split("+").map((x) => x.trim()).filter(Boolean)) {
+      const o = out[part] || (out[part] = [0, 0, 0, 0]);
+      o[0] += n; o[3] += moy * n;
+      if (mn > 0) o[2] = o[2] > 0 ? Math.min(o[2], mn) : mn;
+    }
+  }
+  for (const k in out) { const o = out[k]; o[1] = o[0] ? o[3] / o[0] : 0; o.length = 3; }
+  return out;
+}
+function pointsM() {
+  const P = (MA && MA.points) || [];
+  return mMode === "combo" ? P : P.map((p) => ({t: p.t, fruits: p.fruits, m: agrege(p.m || {})}));
+}
 function tickMarche() {
   if (!API || !CLE) return;
   if (Date.now() - dernMarche < 60000) return;
@@ -763,7 +783,7 @@ function rendreMarche() {
   $("mDot").className = vivant ? (etat === "market fermé" || etat === "erreur" || etat === "ldplayer éteint" ? "off" : "on") : "off";
   $("mEtat").textContent = "Marché : " + (!MA.maj ? "jamais lancé" : !vivant ? "arrêté"
     : MA.pause ? "tu as la main" : etat === "scan" ? "scan en cours…" : etat === "attente" ? "surveille les prix" : etat);
-  const P = MA.points || [], der = P[P.length - 1];
+  const P = MP = pointsM(), der = P[P.length - 1];
 
   $("mMaj").textContent = der ? "dernier passage " + depuis(MA.now - der.t) : "";
   const enPause = !!MA.pause;
@@ -794,7 +814,7 @@ function rendreMarche() {
 }
 function courbeMarche(toutes) {
   const svg = $("mchart"), W = svg.clientWidth || 320, H = 280, padL = 46, padR = 10, padT = 10, padB = 26;
-  const P = (MA && MA.points || []).filter((p) => p.t > MA.now - mJours * 86400);
+  const P = MP.filter((p) => p.t > MA.now - mJours * 86400);
   const idx = mMetric === "moy" ? 1 : mMetric === "min" ? 2 : 0, log = idx > 0;
   const series = toutes.filter((k) => !mCache.has(k)).map((k) => ({k, pts: P.filter((p) => p.m[k] && p.m[k][idx] > 0).map((p) => [p.t, p.m[k][idx]])})).filter((s) => s.pts.length);
   if (!series.length) { svg.innerHTML = `<text x="${W / 2}" y="140" text-anchor="middle" fill="currentColor" opacity=".5" font-weight="700">Le graphique se remplit après quelques passages</text>`; return; }
@@ -826,6 +846,7 @@ function courbeMarche(toutes) {
 }
 $("mLeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; mCache.has(k) ? mCache.delete(k) : mCache.add(k); rendreMarche(); });
 $("mMetric").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mMetric = b.dataset.m; document.querySelectorAll("#mMetric button").forEach((x) => x.classList.toggle("on", x === b)); rendreMarche(); });
+$("mMode").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mMode = b.dataset.mo; document.querySelectorAll("#mMode button").forEach((x) => x.classList.toggle("on", x === b)); mCache.clear(); rendreMarche(); });
 $("mPer").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mJours = +b.dataset.p; document.querySelectorAll("#mPer button").forEach((x) => x.classList.toggle("on", x === b)); dernMarche = 0; tickMarche(); });
 new ResizeObserver(() => MA && rendreMarche()).observe($("mchart"));
 async function cmdMarche(cmd) {
