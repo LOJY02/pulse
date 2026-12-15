@@ -118,6 +118,8 @@ section.v{display:none}section.v.on{display:block}
 
 <style>
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+button,.btn{transition:transform .07s ease,filter .07s ease;-webkit-tap-highlight-color:transparent}
+button:active,.btn:active,button.appui,.btn.appui{transform:scale(.92);filter:brightness(.82)}
 .seg button{border:0;border-radius:99px;padding:8px 13px;min-height:38px;font-weight:800;background:var(--card2);font-size:14px}
 .seg button.on{background:var(--ink);color:var(--bg)}
 #mchart{width:100%;height:280px;display:block}
@@ -371,7 +373,7 @@ input[type=text]{width:100%}
 
   <div class="card">
     <h2>Sons sur le PC</h2>
-    <p class="muted" style="margin:0 0 6px;font-weight:700;font-size:14px">Chaque mutation a sa propre mélodie : depuis l'autre pièce, tu sais laquelle a spawn. Touche ▶ pour l'écouter.</p>
+    <p class="muted" style="margin:0 0 6px;font-weight:700;font-size:14px">Chaque mutation a <b>son propre sujet ntfy</b>. Dans l'appli ntfy, abonne-toi au sujet et choisis-lui une sonnerie : ton téléphone sonnera différemment selon la mutation, même en Bluetooth. Le ▶ envoie une vraie notification pour que tu l'entendes. Le PC joue aussi une petite mélodie.</p>
     <div id="sonsListe"></div>
   </div>
   <div class="card" id="cardNtfy">
@@ -673,8 +675,10 @@ function rendreSons() {
   const r = (reg && reg.sons) || {};
   $("sonsListe").innerHTML = TOUTES.map((m) => {
     const actif = m in r ? !!r[m] : (MV[m] || 0) >= 6;
-    return `<div class="set"><label for="son_${esc(m)}">${esc(m)}<small>x${MV[m] || "?"}</small></label>`
-      + `<button class="btn pt" data-son="${esc(m)}" style="padding:6px 12px;margin-right:8px">▶</button>`
+    const sujet = `pulse-${CLE}-n-${m.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+    return `<div class="set"><label for="son_${esc(m)}">${esc(m)} <span class="muted">x${MV[m] || "?"}</span>`
+      + `<small>sujet ntfy : <b>${esc(sujet)}</b></small></label>`
+      + `<button class="btn" data-son="${esc(m)}" style="padding:6px 14px;margin-right:8px">▶</button>`
       + `<input class="sw" type="checkbox" id="son_${esc(m)}" data-muta="${esc(m)}"${actif ? " checked" : ""}></div>`;
   }).join("");
 }
@@ -706,6 +710,14 @@ for (const id of ["r_ann", "r_vte", "r_acc", "r_afk", "r_mm"]) $(id).addEventLis
   }, 400);
 });
 
+/* retour visuel à l'appui : sur mobile, :active seul ne se déclenche pas toujours */
+for (const ev of ["pointerdown", "touchstart"]) document.addEventListener(ev, (e) => {
+  const b = e.target.closest("button, .btn");
+  if (b) b.classList.add("appui");
+}, {passive: true});
+for (const ev of ["pointerup", "pointercancel", "touchend", "touchcancel"]) document.addEventListener(ev, () => {
+  document.querySelectorAll(".appui").forEach((b) => b.classList.remove("appui"));
+}, {passive: true});
 function msg(t, mauvais) { const m = $("msg"); m.textContent = t; m.style.color = mauvais ? "var(--ko)" : "var(--ok)"; }
 async function commande(cmd) {
   msg("…");
