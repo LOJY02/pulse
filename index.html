@@ -109,71 +109,10 @@ section.v{display:none}section.v.on{display:block}
   <a class="bot" href="#fa-accueil">
     <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 8c-4-2-8 1-8 6s3 8 5 8c1.3 0 2-.6 3-.6s1.7.6 3 .6c2 0 5-3 5-8s-4-8-8-6z"/><path d="M12 8c0-2 1-4 3-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
     <div><b>Fruit Alert</b><div class="l"><span><i id="bDot"></i><span id="bEtat">Connexion…</span></span></div>
-      <div class="chips" id="bChips"></div></div>
+      <div class="chips" id="bChips"></div>
+      <div class="l" style="margin-top:6px"><span><i id="mDot"></i><span id="mEtat">Marché…</span></span></div></div>
     <div class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
   </a>
-  <a class="bot" href="#ma-graph">
-    <div class="ic" style="background:linear-gradient(160deg,#3b8cff,#2a5fd8)"><svg viewBox="0 0 24 24"><path d="M3 20h18v2H3zM4 17l5-6 4 3 6-8 1.6 1.2-7.2 9.6-4-3L5.6 18.2z"/></svg></div>
-    <div><b>Marché</b><div class="l"><span><i id="mDot"></i><span id="mEtat">Connexion…</span></span></div>
-      <div class="chips" id="mChips"></div></div>
-    <div class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
-  </a>
-  <style>
-  .oeuf h2 b{font:700 26px Fredoka,sans-serif;color:var(--or);margin-left:auto}
-  .obar{height:12px;border-radius:99px;background:var(--card2);overflow:hidden;margin:2px 0 14px}
-  .obar i{display:block;height:100%;background:var(--or);border-radius:99px}
-  .mchips{display:flex;flex-wrap:wrap;gap:7px}
-  .mchips button{border:2px solid var(--line);background:transparent;border-radius:10px;padding:6px 10px;font:700 14px Fredoka,sans-serif;color:var(--mute);min-height:38px}
-  .mchips button.ok{border-color:transparent;color:#fff}
-  .ou{margin-top:14px}
-  .ou h3{font:600 16px Fredoka,sans-serif;margin:0 0 6px}
-  .ou .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);font-weight:800;font-size:14px}
-  .ou .r:first-of-type{border-top:0}
-  </style>
-  <div class="card oeuf">
-    <h2>Mon œuf <b id="oN">–</b></h2>
-    <div class="obar"><i id="oBar" style="width:0"></i></div>
-    <div class="muted" style="font-size:13px;font-weight:700;margin-bottom:8px">Touche une mutation pour dire si ton œuf l'a déjà.</div>
-    <div class="mchips" id="oChips"></div>
-    <div class="ou" id="oOu"></div>
-  </div>
-  <style>
-  .ach .row{flex-wrap:wrap}
-  .ach input[type=number]{width:120px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px;font-size:16px;font-weight:800}
-  .conseil{margin-top:12px;padding:14px;border-radius:14px;background:var(--or2);font-weight:800}
-  .conseil b{display:block;font:600 20px Fredoka,sans-serif;color:var(--or);margin-bottom:4px}
-  .ech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .ech h3{font:600 16px Fredoka,sans-serif;margin:0 0 6px}
-  .it{display:flex;gap:6px;align-items:center;margin-bottom:6px}
-  .it select{flex:1;min-width:0;min-height:40px;font-size:14px;padding:0 6px}
-  .it input{width:52px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);text-align:center;font-weight:800;font-size:16px}
-  .it button,.addit{border:0;background:var(--card2);border-radius:10px;min-height:40px;min-width:40px;font-weight:800}
-  .tot{font:600 22px Fredoka,sans-serif;margin-top:6px}
-  .verdict{margin-top:12px;padding:12px;border-radius:14px;font-weight:800;text-align:center}
-  </style>
-  <div class="card ach">
-    <h2>Prochain achat</h2>
-    <div class="row"><label for="pSolde" style="font-weight:800">Mes P :</label><input type="number" id="pSolde" min="0" inputmode="numeric" placeholder="425"></div>
-    <div class="set"><label for="aEng">J'ai l'Engrais du Garden<small>Chance x1,5 · 1 000 P</small></label><input class="sw" type="checkbox" id="aEng"></div>
-    <div class="set"><label for="aArr">J'ai l'Arrosoir du Garden<small>Tirage toutes les 4 min au lieu de 5 · 800 P</small></label><input class="sw" type="checkbox" id="aArr"></div>
-    <div class="conseil" id="aCons">…</div>
-    <div class="muted" style="font-size:12px;font-weight:700;margin-top:8px">Prix du Garden d'après un guide du jeu, à vérifier en jeu.</div>
-  </div>
-  <div class="card">
-    <h2>Valeur d'un échange</h2>
-    <div class="ech">
-      <div><h3>Je donne</h3><div id="eD"></div><button class="addit" data-c="eD">+ Ajouter</button><div class="tot" id="tD">0 P</div></div>
-      <div><h3>Je reçois</h3><div id="eR"></div><button class="addit" data-c="eR">+ Ajouter</button><div class="tot" id="tR">0 P</div></div>
-    </div>
-    <div class="verdict" id="eV" hidden></div>
-    <div class="muted" style="font-size:12px;font-weight:700;margin-top:8px">Valeurs = prix moyen du Market relevé par le bot Marché.</div>
-  </div>
-  <div class="card">
-    <h2>Bilan de la semaine</h2>
-    <p class="muted" style="margin:0 0 10px;font-weight:700;font-size:14px">Envoyé tout seul chaque dimanche à 19 h sur ton téléphone.</p>
-    <button class="btn sec" id="bBilan">Voir le bilan maintenant</button>
-    <pre id="bilanTxt" style="white-space:pre-wrap;font:700 15px/1.6 Nunito,sans-serif;margin:12px 0 0" hidden></pre>
-  </div>
   <div class="card add"><b>Ajouter un bot</b>Tes prochains bots apparaîtront ici.</div>
 </section>
 
@@ -228,6 +167,15 @@ section.v{display:none}section.v.on{display:block}
     <div class="scroll"><table class="mt"><thead><tr><th>Mutation</th><th class="n">Annonces</th><th class="n">Prix moyen</th><th class="n">Moins cher</th><th class="n">24 h</th></tr></thead><tbody id="mTab"></tbody></table></div>
   </div>
   <div class="card">
+    <h2>Valeur d'un échange</h2>
+    <div class="ech">
+      <div><h3>Je donne</h3><div id="eD"></div><button class="addit" data-c="eD">+ Ajouter</button><div class="tot" id="tD">0 P</div></div>
+      <div><h3>Je reçois</h3><div id="eR"></div><button class="addit" data-c="eR">+ Ajouter</button><div class="tot" id="tR">0 P</div></div>
+    </div>
+    <div class="verdict" id="eV" hidden></div>
+    <div class="muted" style="font-size:12px;font-weight:700;margin-top:8px">Valeurs = prix moyen du Market relevé par le bot Marché.</div>
+  </div>
+  <div class="card">
     <h2>Bot Marché</h2>
     <div class="pcbox" id="mBox">…</div>
     <div class="acts"><button class="btn sec" id="mStart">Lancer</button><button class="btn red" id="mStop">Arrêter</button></div>
@@ -261,6 +209,47 @@ section.v{display:none}section.v.on{display:block}
   .rec small{display:block;font-weight:700;font-size:13px}
   </style>
   <div class="card"><h2>Tes records</h2><div class="recs" id="recs"><div class="empty">Calcul…</div></div></div>
+  <style>
+  .oeuf h2 b{font:700 26px Fredoka,sans-serif;color:var(--or);margin-left:auto}
+  .obar{height:12px;border-radius:99px;background:var(--card2);overflow:hidden;margin:2px 0 14px}
+  .obar i{display:block;height:100%;background:var(--or);border-radius:99px}
+  .mchips{display:flex;flex-wrap:wrap;gap:7px}
+  .mchips button{border:2px solid var(--line);background:transparent;border-radius:10px;padding:6px 10px;font:700 14px Fredoka,sans-serif;color:var(--mute);min-height:38px}
+  .mchips button.ok{border-color:transparent;color:#fff}
+  .ou{margin-top:14px}
+  .ou h3{font:600 16px Fredoka,sans-serif;margin:0 0 6px}
+  .ou .r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line);font-weight:800;font-size:14px}
+  .ou .r:first-of-type{border-top:0}
+  </style>
+  <div class="card oeuf">
+    <h2>Mon œuf <b id="oN">–</b></h2>
+    <div class="obar"><i id="oBar" style="width:0"></i></div>
+    <div class="muted" style="font-size:13px;font-weight:700;margin-bottom:8px">Touche une mutation pour dire si ton œuf l'a déjà.</div>
+    <div class="mchips" id="oChips"></div>
+    <div class="ou" id="oOu"></div>
+  </div>
+  <style>
+  .ach .row{flex-wrap:wrap}
+  .ach input[type=number]{width:120px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card2);padding:0 12px;font-size:16px;font-weight:800}
+  .conseil{margin-top:12px;padding:14px;border-radius:14px;background:var(--or2);font-weight:800}
+  .conseil b{display:block;font:600 20px Fredoka,sans-serif;color:var(--or);margin-bottom:4px}
+  .ech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ech h3{font:600 16px Fredoka,sans-serif;margin:0 0 6px}
+  .it{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+  .it select{flex:1;min-width:0;min-height:40px;font-size:14px;padding:0 6px}
+  .it input{width:52px;min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card2);text-align:center;font-weight:800;font-size:16px}
+  .it button,.addit{border:0;background:var(--card2);border-radius:10px;min-height:40px;min-width:40px;font-weight:800}
+  .tot{font:600 22px Fredoka,sans-serif;margin-top:6px}
+  .verdict{margin-top:12px;padding:12px;border-radius:14px;font-weight:800;text-align:center}
+  </style>
+  <div class="card ach">
+    <h2>Prochain achat</h2>
+    <div class="row"><label for="pSolde" style="font-weight:800">Mes P :</label><input type="number" id="pSolde" min="0" inputmode="numeric" placeholder="425"></div>
+    <div class="set"><label for="aEng">J'ai l'Engrais du Garden<small>Chance x1,5 · 1 000 P</small></label><input class="sw" type="checkbox" id="aEng"></div>
+    <div class="set"><label for="aArr">J'ai l'Arrosoir du Garden<small>Tirage toutes les 4 min au lieu de 5 · 800 P</small></label><input class="sw" type="checkbox" id="aArr"></div>
+    <div class="conseil" id="aCons">…</div>
+    <div class="muted" style="font-size:12px;font-weight:700;margin-top:8px">Prix du Garden d'après un guide du jeu, à vérifier en jeu.</div>
+  </div>
 </section>
 
 <style>
@@ -395,6 +384,12 @@ input[type=text]{width:100%}
     <div id="msg"></div>
   </div>
   <div class="card">
+    <h2>Bilan de la semaine</h2>
+    <p class="muted" style="margin:0 0 10px;font-weight:700;font-size:14px">Envoyé tout seul chaque dimanche à 19 h sur ton téléphone.</p>
+    <button class="btn sec" id="bBilan">Voir le bilan maintenant</button>
+    <pre id="bilanTxt" style="white-space:pre-wrap;font:700 15px/1.6 Nunito,sans-serif;margin:12px 0 0" hidden></pre>
+  </div>
+  <div class="card">
     <h2>Liaison avec le PC</h2>
     <div class="pcbox" id="pcbox">…</div>
     <div class="acts" id="pcActs"></div>
@@ -404,15 +399,17 @@ input[type=text]{width:100%}
 
 <style>
 body.home nav{display:none}body.home main{padding-bottom:calc(30px + var(--safe-b))}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 6px calc(6px + var(--safe-b))}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + var(--safe-b))}
+nav a{font-size:11px}nav a svg{width:23px;height:23px}
 nav a{display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:52px;text-decoration:none;color:var(--mute);font-weight:800;font-size:12px;border-radius:14px}
 nav a svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 nav a.on{color:var(--or)}
-@media(min-width:900px){nav{left:50%;right:auto;transform:translateX(-50%);width:520px;bottom:14px;border-radius:22px;border:1px solid var(--line)}}
+@media(min-width:900px){nav{left:50%;right:auto;transform:translateX(-50%);width:600px;bottom:14px;border-radius:22px;border:1px solid var(--line)}}
 </style>
 <nav>
   <a href="#fa-accueil" data-v="accueil"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
   <a href="#fa-fruits" data-v="fruit"><svg viewBox="0 0 24 24"><path d="M12 8c-4-2-8 1-8 6s3 8 5 8c1.3 0 2-.6 3-.6s1.7.6 3 .6c2 0 5-3 5-8s-4-8-8-6z"/><path d="M12 8c0-2 1-4 3-5"/></svg>Fruits</a>
+  <a href="#fa-marche" data-v="marche"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 17l5-6 4 3 5-7"/><path d="M19 4v4h-4"/></svg>Marché</a>
   <a href="#fa-ventes" data-v="ventes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5v1.5M12 16v1.5"/></svg>Ventes</a>
   <a href="#fa-reglages" data-v="reglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</a>
 </nav>
@@ -431,16 +428,17 @@ let dernierVu = 0;
 let reg = null;
 
 /* ---------- navigation ---------- */
-const vues = ["bots", "accueil", "fruit", "ventes", "reglages", "marche"];
-const HASH = {"fa-accueil": "accueil", "fa-fruits": "fruit", "fa-ventes": "ventes", "fa-reglages": "reglages", "ma-graph": "marche"};
+const vues = ["bots", "accueil", "fruit", "marche", "ventes", "reglages"];
+const HASH = {"fa-accueil": "accueil", "fa-fruits": "fruit", "fa-marche": "marche", "fa-ventes": "ventes",
+              "fa-reglages": "reglages"};
 function route() {
   const v = HASH[location.hash.slice(1)] || "bots";
   for (const x of vues) $("v-" + x).classList.toggle("on", x === v);
   document.querySelectorAll("nav a").forEach((a) => a.classList.toggle("on", a.dataset.v === v));
   const home = v === "bots";
-  document.body.classList.toggle("home", home || v === "marche");
+  document.body.classList.toggle("home", home);
   $("back").hidden = home; $("logo").style.display = home ? "" : "none";
-  $("titre").textContent = home ? "Pulse" : v === "marche" ? "Marché" : "Fruit Alert";
+  $("titre").textContent = home ? "Pulse" : "Fruit Alert";
   if (v === "marche") { dernMarche = 0; tickMarche(); }
   window.scrollTo(0, 0);
 }
@@ -762,10 +760,10 @@ function rendreMarche() {
   const now = Date.now() / 1000, age = MA.maj ? (MA.now - MA.maj) : Infinity;
   const vivant = age < 150, etat = MA.etat || "";
   $("mDot").className = vivant ? (etat === "market fermé" || etat === "erreur" || etat === "ldplayer éteint" ? "off" : "on") : "off";
-  $("mEtat").textContent = !MA.maj ? "Jamais lancé" : !vivant ? "Arrêté" :
-    etat === "scan" ? "Scan en cours…" : etat === "attente" ? "Surveille le marché" : etat.charAt(0).toUpperCase() + etat.slice(1);
+  $("mEtat").textContent = "Marché : " + (!MA.maj ? "jamais lancé" : !vivant ? "arrêté"
+    : MA.pause ? "tu as la main" : etat === "scan" ? "scan en cours…" : etat === "attente" ? "surveille les prix" : etat);
   const P = MA.points || [], der = P[P.length - 1];
-  $("mChips").innerHTML = der ? `<span class="chip">${Object.keys(der.m).length} mutations</span><span class="chip">passage ${esc(depuis(MA.now - der.t))}</span>` : "";
+
   $("mMaj").textContent = der ? "dernier passage " + depuis(MA.now - der.t) : "";
   const enPause = !!MA.pause;
   $("mainBox").classList.toggle("on", enPause);
