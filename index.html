@@ -192,7 +192,30 @@ section.v{display:none}section.v.on{display:block}
 .mt td.n{text-align:right;white-space:nowrap}.mt th.n{text-align:right}
 .up{color:light-dark(#b42318,#ff8a8d)}.down{color:light-dark(#137a37,#5fe08a)}
 </style>
+<style>
+.main{border:0;border-radius:20px;padding:18px;margin-bottom:14px;background:var(--card);border:1px solid var(--line)}
+.main.on{background:linear-gradient(160deg,#ffb020,#ff7a1a);border-color:transparent;color:#fff}
+.main .t{display:flex;align-items:center;gap:12px;font:600 20px Fredoka,sans-serif}
+.main .t span:first-child{font-size:26px}
+.main p{margin:6px 0 0;font-weight:700;font-size:14px;opacity:.85}
+.main .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.main select{min-height:48px}
+.main.on .btn{background:#fff;color:#c2410c}
+</style>
 <section class="v" id="v-marche">
+  <div class="main" id="mainBox">
+    <div class="t"><span id="mainIco">🤖</span><span id="mainTitre">Le bot joue</span></div>
+    <p id="mainTxt">Il ouvre le Market et relève les prix tout seul.</p>
+    <div class="acts">
+      <button class="btn" id="mainBtn">✋ Je prends la main</button>
+      <select id="mainDuree" aria-label="Reprise automatique">
+        <option value="30">rendre dans 30 min</option>
+        <option value="15">rendre dans 15 min</option>
+        <option value="60">rendre dans 1 h</option>
+        <option value="0">jusqu'à ce que je rende</option>
+      </select>
+    </div>
+  </div>
   <div class="card">
     <h2>Prix du marché <small id="mMaj"></small></h2>
     <div class="seg" id="mMetric"><button data-m="moy" class="on">Prix moyen</button><button data-m="min">Moins cher</button><button data-m="n">Nombre d'annonces</button></div>
@@ -744,6 +767,15 @@ function rendreMarche() {
   const P = MA.points || [], der = P[P.length - 1];
   $("mChips").innerHTML = der ? `<span class="chip">${Object.keys(der.m).length} mutations</span><span class="chip">passage ${esc(depuis(MA.now - der.t))}</span>` : "";
   $("mMaj").textContent = der ? "dernier passage " + depuis(MA.now - der.t) : "";
+  const enPause = !!MA.pause;
+  $("mainBox").classList.toggle("on", enPause);
+  $("mainIco").textContent = enPause ? "✋" : "🤖";
+  $("mainTitre").textContent = enPause ? "Tu as la main" : "Le bot joue";
+  $("mainBtn").textContent = enPause ? "▶️ Je rends la main" : "✋ Je prends la main";
+  $("mainDuree").hidden = enPause;
+  $("mainTxt").textContent = enPause
+    ? "Le bot ne touche plus au jeu" + (MA.pause_jusqu ? ` · il reprend dans ${duree(MA.pause_jusqu - MA.now)}` : " tant que tu ne lui rends pas")
+    : "Il ouvre le Market et relève les prix tout seul.";
   $("mBox").textContent = !MA.maj ? "Le bot Marché va démarrer tout seul avec l'agent du PC."
     : (MA.message ? MA.message + ". " : "") + "Il utilise le LDPlayer « claude-ai », Market ouvert sur l'onglet Acheter, et refait un tour toutes les 5 minutes.";
   /* tableau du dernier passage */
@@ -802,6 +834,17 @@ async function cmdMarche(cmd) {
   try { const r = await appel("POST", "/api/cmd/marche", {cmd}); $("mMsg").textContent = r.msg || "OK"; dernMarche = 0; setTimeout(tickMarche, 3000); }
   catch (e) { $("mMsg").textContent = "Le PC ne répond pas"; }
 }
+$("mainBtn").onclick = async () => {
+  const prendre = !(MA && MA.pause);
+  const mn = parseInt($("mainDuree").value, 10);
+  $("mMsg").textContent = "…";
+  try {
+    const r = await appel("POST", "/api/cmd/marche", prendre ? {cmd: "pause", minutes: mn || undefined} : {cmd: "reprendre"});
+    $("mMsg").textContent = r.msg || "OK";
+    if (MA) { MA.pause = prendre; MA.pause_jusqu = prendre && mn ? MA.now + mn * 60 : null; rendreMarche(); }
+    dernMarche = 0; setTimeout(tickMarche, 2500);
+  } catch (e) { $("mMsg").textContent = "Le PC ne répond pas"; }
+};
 $("mStart").onclick = () => cmdMarche("lancer");
 $("mStop").onclick = () => cmdMarche("arreter");
 setInterval(tickMarche, 5000);
