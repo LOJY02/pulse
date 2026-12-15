@@ -373,6 +373,13 @@ input[type=text]{width:100%}
   </div>
 
   <div class="card">
+    <h2>Quand je joue à autre chose</h2>
+    <div class="set"><label for="r_centre">Alerte au milieu de l'écran<small>La grande bannière quand un fruit muté apparaît</small></label><input class="sw" type="checkbox" id="r_centre"></div>
+    <div class="set"><label for="r_auto">La couper si un autre jeu est en plein écran<small>Fortnite devant : rien à l'écran, la notif part sur ton téléphone</small></label><input class="sw" type="checkbox" id="r_auto"></div>
+    <div class="set"><label for="r_sonpc">Mélodie sur le PC<small>Seulement pour les zones où tu es assez fort</small></label><input class="sw" type="checkbox" id="r_sonpc"></div>
+  </div>
+
+  <div class="card">
     <h2>Sons sur le PC</h2>
     <p class="muted" style="margin:0 0 6px;font-weight:700;font-size:14px">Chaque mutation a <b>son propre sujet ntfy</b>. Dans l'appli ntfy, abonne-toi au sujet et choisis-lui une sonnerie : ton téléphone sonnera différemment selon la mutation, même en Bluetooth. Le ▶ envoie une vraie notification pour que tu l'entendes. Le PC joue aussi une petite mélodie.</p>
     <div class="acts"><button class="btn" id="bTousSujets">Copier les 15 sujets</button></div>
@@ -665,7 +672,10 @@ setInterval(rendre, 1000);
 
 /* ---------- réglages ---------- */
 function appliquerReglages(r) {
-  reg = Object.assign({notif_annonces: true, notif_ventes: true, multi_min: 6, seulement_accessibles: true, seulement_afk: true}, r);
+  reg = Object.assign({notif_annonces: true, notif_ventes: true, multi_min: 6, seulement_accessibles: true,
+    seulement_afk: true, alerte_centre: true, son_pc: true, silence_autre_jeu: true}, r);
+  $("r_centre").checked = !!reg.alerte_centre; $("r_auto").checked = !!reg.silence_autre_jeu;
+  $("r_sonpc").checked = !!reg.son_pc;
   $("r_ann").checked = !!reg.notif_annonces; $("r_vte").checked = !!reg.notif_ventes;
   $("r_acc").checked = !!reg.seulement_accessibles; $("r_afk").checked = !!reg.seulement_afk;
   const sel = $("r_mm"); sel.value = String(reg.multi_min);
@@ -718,10 +728,11 @@ async function commande2(cmd, extra) {
 }
 function lireForm() {
   return {notif_annonces: $("r_ann").checked, notif_ventes: $("r_vte").checked, seulement_accessibles: $("r_acc").checked,
-    seulement_afk: $("r_afk").checked, multi_min: parseFloat($("r_mm").value), sons: (reg && reg.sons) || {}};
+    seulement_afk: $("r_afk").checked, multi_min: parseFloat($("r_mm").value), sons: (reg && reg.sons) || {},
+    alerte_centre: $("r_centre").checked, silence_autre_jeu: $("r_auto").checked, son_pc: $("r_sonpc").checked};
 }
 let envoiReg = null;
-for (const id of ["r_ann", "r_vte", "r_acc", "r_afk", "r_mm"]) $(id).addEventListener("change", () => {
+for (const id of ["r_ann", "r_vte", "r_acc", "r_afk", "r_mm", "r_centre", "r_auto", "r_sonpc"]) $(id).addEventListener("change", () => {
   reg = lireForm();
   clearTimeout(envoiReg);
   envoiReg = setTimeout(async () => {
