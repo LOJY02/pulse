@@ -986,9 +986,15 @@ function rendreAchat() {
   /* niveaux et prix lus sur les panneaux du Garden : chaque niveau coûte plus cher */
   const am = (S && S.amelios) || {};
   const liste = ["engrais", "arrosoir"].map((k) => am[k]).filter(Boolean);
-  $("aNiv").innerHTML = liste.length
+  const tr = am.entrainement;
+  const ligneTr = tr ? `<div class="set"><label>${esc(tr.nom)} · niveau ${tr.lv}`
+      + `<small>${esc(tr.effet || "")} · <b>$${esc(fmt(tr.prix))}</b>`
+      + (S && S.argent ? ` · tu as $${esc(S.argent_txt || "")}`
+         + (S.argent >= tr.prix ? " — <b>tu peux !</b>" : ` — il manque $${esc(fmt(tr.prix - S.argent))}`) : "")
+      + `</small></label><b style="font-weight:800;white-space:nowrap">Lv ${tr.lv} → ${tr.lv_suivant}</b></div>` : "";
+  $("aNiv").innerHTML = ligneTr + (liste.length
     ? liste.map((u) => `<div class="set"><label>${esc(u.nom)} · niveau ${u.lv}<small>${esc(u.effet || "niveau suivant")} · ${esc(fmt(u.prix))} P</small></label><b style="font-weight:800;white-space:nowrap">Lv ${u.lv} → ${u.lv_suivant}</b></div>`).join("")
-    : `<div class="set"><label>Niveaux du Garden<small>Passe devant les panneaux Engrais / Arrosoir une fois : le bot lit le niveau et le prix du moment.</small></label></div>`;
+    : `<div class="set"><label>Niveaux du Garden<small>Passe devant les panneaux Engrais / Arrosoir une fois : le bot lit le niveau et le prix du moment.</small></label></div>`);
   const manque = TOUTES.filter((m) => !(OEUF.possedees || []).includes(m));
   const offres = (MA && MA.en_vente_souhaits || []).filter((d) => d.muta.split(" + ").some((m) => manque.includes(m))).sort((x, y) => x.prix - y.prix);
   const choix = [];
