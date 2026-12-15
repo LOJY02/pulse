@@ -244,7 +244,7 @@ section.v{display:none}section.v.on{display:block}
   </style>
   <div class="card ach">
     <h2>Prochain achat</h2>
-    <div class="row"><label for="pSolde" style="font-weight:800">Mes P :</label><input type="number" id="pSolde" min="0" inputmode="numeric" placeholder="425"></div>
+    <div class="row"><label for="pSolde" style="font-weight:800">Mes P :</label><input type="number" id="pSolde" min="0" inputmode="numeric" placeholder="425"><small id="pLu" class="muted" style="font-weight:700"></small></div>
     <div id="aNiv"></div>
     <div class="conseil" id="aCons">…</div>
     <div class="muted" style="font-size:12px;font-weight:700;margin-top:8px">Prix du Garden d'après un guide du jeu, à vérifier en jeu.</div>
@@ -903,8 +903,12 @@ setInterval(() => { chargerOeuf(); rendreOeuf(); }, 5000);
 /* ---------- prochain achat ---------- */
 function rendreAchat() {
   if (!OEUF) return;
-  const p = OEUF.p;
+  /* le bot lit tes P à l'écran ; ce que tu tapes ne sert que s'il n'y arrive pas */
+  const pLu = S && typeof S.p === "number" ? S.p : null;
+  const p = pLu != null ? pLu : OEUF.p;
   if (document.activeElement !== $("pSolde")) $("pSolde").value = p ?? "";
+  $("pSolde").disabled = pLu != null;
+  $("pLu").textContent = pLu != null ? "lu dans le jeu" : "";
   /* niveaux et prix lus sur les panneaux du Garden : chaque niveau coûte plus cher */
   const am = (S && S.amelios) || {};
   const liste = ["engrais", "arrosoir"].map((k) => am[k]).filter(Boolean);
