@@ -119,6 +119,7 @@ section.v{display:none}section.v.on{display:block}
 <style>
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
 button,.btn{transition:transform .07s ease,filter .07s ease;-webkit-tap-highlight-color:transparent}
+.lien{background:none;border:0;padding:0;color:var(--mute);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
 button:active,.btn:active,button.appui,.btn.appui{transform:scale(.92);filter:brightness(.82)}
 .seg button{border:0;border-radius:99px;padding:8px 13px;min-height:38px;font-weight:800;background:var(--card2);font-size:14px}
 .seg button.on{background:var(--ink);color:var(--bg)}
@@ -374,6 +375,7 @@ input[type=text]{width:100%}
   <div class="card">
     <h2>Sons sur le PC</h2>
     <p class="muted" style="margin:0 0 6px;font-weight:700;font-size:14px">Chaque mutation a <b>son propre sujet ntfy</b>. Dans l'appli ntfy, abonne-toi au sujet et choisis-lui une sonnerie : ton téléphone sonnera différemment selon la mutation, même en Bluetooth. Le ▶ envoie une vraie notification pour que tu l'entendes. Le PC joue aussi une petite mélodie.</p>
+    <div class="acts"><button class="btn" id="bTousSujets">Copier les 15 sujets</button></div>
     <div id="sonsListe"></div>
   </div>
   <div class="card" id="cardNtfy">
@@ -671,20 +673,37 @@ function appliquerReglages(r) {
   rendreSons();
 }
 /* mélodies : une par mutation, activables séparément (le bot les joue sur le PC) */
+function sujetDe(m) { return `pulse-${CLE}-n-${m.toLowerCase().replace(/[^a-z0-9]/g, "")}`; }
+async function copier(t, quoi) {
+  try { await navigator.clipboard.writeText(t); msg(`${quoi} copié`); }
+  catch (e) {
+    const z = document.createElement("textarea");
+    z.value = t; z.style.position = "fixed"; z.style.opacity = "0";
+    document.body.appendChild(z); z.select();
+    try { document.execCommand("copy"); msg(`${quoi} copié`); } catch (e2) { msg("Copie impossible, sélectionne le texte", true); }
+    z.remove();
+  }
+}
 function rendreSons() {
   const r = (reg && reg.sons) || {};
   $("sonsListe").innerHTML = TOUTES.map((m) => {
     const actif = m in r ? !!r[m] : (MV[m] || 0) >= 6;
-    const sujet = `pulse-${CLE}-n-${m.toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+    const sujet = sujetDe(m);
     return `<div class="set"><label for="son_${esc(m)}">${esc(m)} <span class="muted">x${MV[m] || "?"}</span>`
-      + `<small>sujet ntfy : <b>${esc(sujet)}</b></small></label>`
+      + `<small><a href="https://ntfy.sh/${esc(sujet)}" target="_blank" rel="noopener" style="color:var(--or);font-weight:800">S'abonner dans ntfy</a>`
+      + ` · <button class="lien" data-copier="${esc(sujet)}">copier le nom</button></small></label>`
       + `<button class="btn" data-son="${esc(m)}" style="padding:6px 14px;margin-right:8px">▶</button>`
       + `<input class="sw" type="checkbox" id="son_${esc(m)}" data-muta="${esc(m)}"${actif ? " checked" : ""}></div>`;
   }).join("");
 }
 $("sonsListe").addEventListener("click", (e) => {
+  const c = e.target.closest("button[data-copier]");
+  if (c) { copier(c.dataset.copier, "Sujet"); return; }
   const b = e.target.closest("button[data-son]");
   if (b) { commande2("test_son", {muta: b.dataset.son}); }
+});
+$("bTousSujets").addEventListener("click", () => {
+  copier(TOUTES.map((m) => sujetDe(m)).join("\n"), "Les 15 sujets");
 });
 $("sonsListe").addEventListener("change", (e) => {
   const c = e.target.closest("input[data-muta]");
