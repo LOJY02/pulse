@@ -158,7 +158,6 @@ section.v{display:none}section.v.on{display:block}
   <div class="card">
     <h2>Prix du marché <small id="mMaj"></small></h2>
     <div class="seg" id="mMetric"><button data-m="moy" class="on">Prix moyen</button><button data-m="min">Moins cher</button><button data-m="n">Nombre d'annonces</button></div>
-    <div class="seg" id="mMode"><button data-mo="seul" class="on">Mutations seules</button><button data-mo="combo">Combos entiers</button></div>
     <div class="seg" id="mPer"><button data-p="1">24 h</button><button data-p="7" class="on">7 jours</button><button data-p="30">30 jours</button></div>
     <svg id="mchart" role="img" aria-label="Prix par mutation dans le temps"></svg>
     <div class="leg2" id="mLeg"></div>
@@ -735,7 +734,7 @@ async function tick() {
   try {
     const s = await appel("GET", `/api/statut/${BOT}`);
     echecs = 0; enLigne = true; nouveauStatut(s);
-    if (Date.now() - dernStats > 60000) {
+    if (Date.now() - dernStats > 20000) {
       dernStats = Date.now();
       appel("GET", `/api/stats/${BOT}`).then((x) => { ST = x; rendreStats(); }, () => { dernStats = 0; });
     }
@@ -751,7 +750,7 @@ var dernMarche = 0, MA = null, mMetric = "moy", mJours = 7, mCache = new Set();
 const PAL = {Shiny:"#b98cff",Wet:"#3fa3ff",Electric:"#e0b400",Chocolate:"#a0683e",Gold:"#d9a400",Toxic:"#3fbf2f",Diamond:"#2bb7d6",
   Rainbow:"#ff4fa3",Volcanic:"#ff5a1f","Dark Matter":"#7b4ad8",Frozen:"#5fc4f0",Void:"#00c2a8",Astral:"#ff5fc8",Divine:"#e8b84a",Giant:"#7a8a99",Normal:"#9aa3ad"};
 const MV = {Normal:1,Shiny:1.4,Wet:1.4,Electric:1.8,Chocolate:1.9,Gold:2,Toxic:2.5,Diamond:4,Rainbow:6,Giant:6,Volcanic:10,"Dark Matter":10,Frozen:12,Void:20,Astral:40,Divine:50};
-let mMode = "seul", MP = [];
+let MP = [];
 /* Un fruit « Electric + Frozen » compte dans la courbe Electric ET dans la courbe Frozen. */
 function agrege(m) {
   const out = {};
@@ -768,11 +767,11 @@ function agrege(m) {
 }
 function pointsM() {
   const P = (MA && MA.points) || [];
-  return mMode === "combo" ? P : P.map((p) => ({t: p.t, fruits: p.fruits, m: agrege(p.m || {})}));
+  return P.map((p) => ({t: p.t, fruits: p.fruits, m: agrege(p.m || {})}));
 }
 function tickMarche() {
   if (!API || !CLE) return;
-  if (Date.now() - dernMarche < 60000) return;
+  if (Date.now() - dernMarche < 15000) return;
   dernMarche = Date.now();
   appel("GET", `/api/marche?jours=${mJours}`).then((x) => { MA = x; rendreMarche(); }, () => { dernMarche = 0; });
 }
@@ -846,7 +845,6 @@ function courbeMarche(toutes) {
 }
 $("mLeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const k = b.dataset.k; mCache.has(k) ? mCache.delete(k) : mCache.add(k); rendreMarche(); });
 $("mMetric").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mMetric = b.dataset.m; document.querySelectorAll("#mMetric button").forEach((x) => x.classList.toggle("on", x === b)); rendreMarche(); });
-$("mMode").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mMode = b.dataset.mo; document.querySelectorAll("#mMode button").forEach((x) => x.classList.toggle("on", x === b)); mCache.clear(); rendreMarche(); });
 $("mPer").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; mJours = +b.dataset.p; document.querySelectorAll("#mPer button").forEach((x) => x.classList.toggle("on", x === b)); dernMarche = 0; tickMarche(); });
 new ResizeObserver(() => MA && rendreMarche()).observe($("mchart"));
 async function cmdMarche(cmd) {
@@ -867,7 +865,7 @@ $("mainBtn").onclick = async () => {
 };
 $("mStart").onclick = () => cmdMarche("lancer");
 $("mStop").onclick = () => cmdMarche("arreter");
-setInterval(tickMarche, 5000);
+setInterval(tickMarche, 3000);
 
 /* ---------- mon œuf ---------- */
 const TOUTES = ["Shiny","Wet","Electric","Chocolate","Gold","Toxic","Diamond","Rainbow","Volcanic","Dark Matter","Frozen","Void","Astral","Divine","Giant"];
@@ -988,7 +986,7 @@ else {
   $("bNtfy").href = /android/i.test(navigator.userAgent) ? `ntfy://ntfy.sh/${sujet}` : `https://ntfy.sh/${sujet}`;
   $("bCopy").onclick = () => navigator.clipboard.writeText(sujet).then(() => { $("bCopy").textContent = "Copié"; setTimeout(() => $("bCopy").textContent = "Copier le nom", 2000); }, () => {});
   $("pcbox").textContent = "Ton PC fait tourner un petit programme, l'agent Pulse. Il se lance tout seul avec le bot. Si Pulse dit « PC injoignable », c'est que le PC est éteint ou en veille.";
-  tick(); setInterval(tick, 3000); setTimeout(tickMarche, 1500); setTimeout(chargerOeuf, 1500);
+  tick(); setInterval(tick, 2000); setTimeout(tickMarche, 1500); setTimeout(chargerOeuf, 1500);
 }
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
