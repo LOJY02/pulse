@@ -533,7 +533,7 @@ function rendre() {
   else { pill.className = "off"; $("pillt").textContent = a < 3600 ? "Hors ligne · " + depuis(a).replace("il y a ", "") : "Hors ligne"; }
   const bd = $("bDot");
   if (!S || S.absent) { bd.className = ""; $("bEtat").textContent = enLigne ? "Pas encore lancé" : "PC injoignable"; }
-  else if (a < 20) { bd.className = "on"; $("bEtat").textContent = S.etat === "ok" || S.etat === "ok-cache" ? "Surveille Roblox" : "En pause"; }
+  else if (a < 20) { const k = S.etat === "ok" || S.etat === "ok-cache"; bd.className = k ? "on" : ""; $("bEtat").textContent = k ? "Surveille Roblox" : S.etat; }
   else { bd.className = "off"; $("bEtat").textContent = "Arrêté · " + depuis(a); }
   if (!S || S.absent) return;
   const vivant = a < 20;
@@ -544,7 +544,8 @@ function rendre() {
 
   /* accueil */
   $("hDot").classList.toggle("on", vivant);
-  $("hEtat").textContent = vivant ? (S.etat === "ok" ? "surveille" : S.etat === "ok-cache" ? "surveille (caché)" : "en pause") : "arrêté";
+  $("hEtat").textContent = !vivant ? "arrêté" : S.etat === "ok" ? "surveille"
+    : S.etat === "ok-cache" ? "surveille (Roblox caché)" : S.etat;
   $("hForce").textContent = S.force_txt || "—";
   $("hSub").textContent = S.zones_acces ? `Zones 1 à ${S.zones_acces} pour toi` + (S.vitesse_h ? ` · +${S.vitesse_h}/h` : "") : "Force pas encore lue";
   const o = S.objectif;
