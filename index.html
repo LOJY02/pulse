@@ -368,6 +368,12 @@ input[type=text]{width:100%}
     <div class="acts"><button class="btn" id="bTest">Tester une notification</button></div>
     <div id="notifEtat" class="muted" style="font-weight:700;font-size:14px;margin-top:10px"></div>
   </div>
+
+  <div class="card">
+    <h2>Sons sur le PC</h2>
+    <p class="muted" style="margin:0 0 6px;font-weight:700;font-size:14px">Chaque mutation a sa propre mélodie : depuis l'autre pièce, tu sais laquelle a spawn. Touche ▶ pour l'écouter.</p>
+    <div id="sonsListe"></div>
+  </div>
   <div class="card" id="cardNtfy">
     <h2>Recevoir les notifs</h2>
     <ol style="margin:0 0 6px;padding-left:20px;font-weight:700;font-size:14px;line-height:1.7">
@@ -660,10 +666,36 @@ function appliquerReglages(r) {
   $("r_acc").checked = !!reg.seulement_accessibles; $("r_afk").checked = !!reg.seulement_afk;
   const sel = $("r_mm"); sel.value = String(reg.multi_min);
   if (sel.value !== String(reg.multi_min)) sel.value = "6";
+  rendreSons();
+}
+/* mélodies : une par mutation, activables séparément (le bot les joue sur le PC) */
+function rendreSons() {
+  const r = (reg && reg.sons) || {};
+  $("sonsListe").innerHTML = TOUTES.map((m) => {
+    const actif = m in r ? !!r[m] : (MV[m] || 0) >= 6;
+    return `<div class="set"><label for="son_${esc(m)}">${esc(m)}<small>x${MV[m] || "?"}</small></label>`
+      + `<button class="btn pt" data-son="${esc(m)}" style="padding:6px 12px;margin-right:8px">▶</button>`
+      + `<input class="sw" type="checkbox" id="son_${esc(m)}" data-muta="${esc(m)}"${actif ? " checked" : ""}></div>`;
+  }).join("");
+}
+$("sonsListe").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-son]");
+  if (b) { commande2("test_son", {muta: b.dataset.son}); }
+});
+$("sonsListe").addEventListener("change", (e) => {
+  const c = e.target.closest("input[data-muta]");
+  if (!c) return;
+  reg = Object.assign({}, reg, {sons: Object.assign({}, reg.sons || {}, {[c.dataset.muta]: c.checked})});
+  appel("POST", `/api/reglages/${BOT}`, reg).then(() => {}, () => msg("Réglage pas enregistré, réessaie", true));
+});
+async function commande2(cmd, extra) {
+  msg("…");
+  try { const r = await appel("POST", `/api/cmd/${BOT}`, Object.assign({cmd}, extra)); msg(r.msg || "OK"); }
+  catch (e) { msg("Le PC ne répond pas", true); }
 }
 function lireForm() {
   return {notif_annonces: $("r_ann").checked, notif_ventes: $("r_vte").checked, seulement_accessibles: $("r_acc").checked,
-    seulement_afk: $("r_afk").checked, multi_min: parseFloat($("r_mm").value)};
+    seulement_afk: $("r_afk").checked, multi_min: parseFloat($("r_mm").value), sons: (reg && reg.sons) || {}};
 }
 let envoiReg = null;
 for (const id of ["r_ann", "r_vte", "r_acc", "r_afk", "r_mm"]) $(id).addEventListener("change", () => {
