@@ -497,7 +497,7 @@ let reg = null;
 /* ---------- event ---------- */
 const EV_FIN = Date.UTC(2027, 0, 2, 12, 0, 0);
 const EV_CPT = [["FAN20PEN","PC"],["LOJY02","LD 0"],["Anymeoff","LD 1"],["LOJY02V2","LD 2"],
-                ["LOJYV01","LD 4"],["LOJYV02","LD 6"],["claude-ai","LD 5"]];
+                ["LOJYV01","LD 4"],["LOJYV02","LD 6"],["LOJYV03","LD 7"],["claude-ai","LD 5"]];
 const EV_DEF = {"FAN20PEN":{sn:1,re:1,cl:2}, "LOJY02":{sn:1,re:1,cl:2}};
 function evLire() {
   let d = {};
@@ -508,7 +508,8 @@ function evEcrire(d) { try { localStorage.setItem("pulse_event", JSON.stringify(
 function evTotaux(d) {
   let sn = 0, re = 0, cl = 0;
   for (const [n] of EV_CPT) { const e = d[n] || {}; sn += e.sn ? 1 : 0; re += e.re ? 1 : 0; cl += Number(e.cl) || 0; }
-  $("evSn").textContent = sn + "/7"; $("evRe").textContent = re + "/7"; $("evCl").textContent = cl;
+  const n = EV_CPT.length;
+  $("evSn").textContent = sn + "/" + n; $("evRe").textContent = re + "/" + n; $("evCl").textContent = cl;
   const j = Math.max(0, (EV_FIN - Date.now()) / 86400000);
   const futures = Math.round(j * 24 * EV_CPT.length * 0.02);
   const tot = cl + futures;
