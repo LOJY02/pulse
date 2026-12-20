@@ -825,8 +825,8 @@ function sansCle() {
 /* ---------- bot Marché ---------- */
 var dernMarche = 0, MA = null, mMetric = "moy", mJours = 7, mCache = new Set();
 const PAL = {Shiny:"#b98cff",Wet:"#3fa3ff",Electric:"#e0b400",Chocolate:"#a0683e",Gold:"#d9a400",Toxic:"#3fbf2f",Diamond:"#2bb7d6",
-  Rainbow:"#ff4fa3",Volcanic:"#ff5a1f","Dark Matter":"#7b4ad8",Frozen:"#5fc4f0",Void:"#00c2a8",Astral:"#ff5fc8",Divine:"#e8b84a",Giant:"#7a8a99",Normal:"#9aa3ad"};
-const MV = {Normal:1,Shiny:1.4,Wet:1.4,Electric:1.8,Chocolate:1.9,Gold:2,Toxic:2.5,Diamond:4,Rainbow:6,Giant:6,Volcanic:10,"Dark Matter":10,Frozen:12,Void:20,Astral:40,Divine:50};
+  Bloom:"#ff8fc8","Candy Cane":"#e8405a",Nebula:"#c04fe0",Rainbow:"#ff4fa3",Volcanic:"#ff5a1f","Dark Matter":"#7b4ad8",Frozen:"#5fc4f0",Void:"#00c2a8",Astral:"#ff5fc8",Divine:"#e8b84a",Giant:"#7a8a99",Normal:"#9aa3ad"};
+const MV = {Normal:1,Shiny:1.4,Wet:1.4,Bloom:1.6,Electric:1.8,Chocolate:1.9,Gold:2,Toxic:2.5,"Candy Cane":3,Diamond:4,Rainbow:6,Giant:6,Volcanic:10,"Dark Matter":10,Frozen:12,Void:20,Astral:40,Nebula:45,Divine:50};
 let MP = [];
 /* Un fruit « Electric + Frozen » compte dans la courbe Electric ET dans la courbe Frozen. */
 function agrege(m) {
@@ -945,7 +945,9 @@ $("mStop").onclick = () => cmdMarche("arreter");
 setInterval(tickMarche, 3000);
 
 /* ---------- mon œuf ---------- */
-const TOUTES = ["Shiny","Wet","Electric","Chocolate","Gold","Toxic","Diamond","Rainbow","Volcanic","Dark Matter","Frozen","Void","Astral","Divine","Giant"];
+// Bloom, Candy Cane et Nebula sont arrivees avec la mise a jour du 19/12 :
+// le jeu compte 17 mutations, 18 avec Giant.
+const TOUTES = ["Shiny","Wet","Bloom","Electric","Chocolate","Gold","Toxic","Candy Cane","Diamond","Rainbow","Volcanic","Dark Matter","Frozen","Void","Astral","Nebula","Divine","Giant"];
 var OEUF = null, dernOeuf = 0;
 function chargerOeuf() {
   if (!API || !CLE || Date.now() - dernOeuf < 60000) return;
@@ -955,7 +957,7 @@ function chargerOeuf() {
 function rendreOeuf() {
   if (!OEUF) return;
   const pos = new Set(OEUF.possedees || []);
-  $("oN").textContent = `${pos.size}/15`;
+  $("oN").textContent = `${pos.size}/${TOUTES.length}`;
   $("oBar").style.width = (pos.size / 15 * 100) + "%";
   $("oChips").innerHTML = TOUTES.map((m) => `<button data-m="${esc(m)}" class="${pos.has(m) ? "ok" : ""}" style="${pos.has(m) ? `background:${MCOL[m] || "#7a8a99"}` : ""}">${pos.has(m) ? "✓ " : ""}${esc(m)}</button>`).join("");
   const manque = TOUTES.filter((m) => !pos.has(m)), now = Date.now() / 1000;
