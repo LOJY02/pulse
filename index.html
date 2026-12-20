@@ -946,9 +946,8 @@ setInterval(tickMarche, 3000);
 
 /* ---------- mon œuf ---------- */
 // Bloom, Candy Cane et Nebula sont arrivees avec la mise a jour du 19/12 :
-// le jeu compte 17 mutations pour un oeuf, Giant inclus.
-// Candy Cane est une mutation d'evenement : elle ne va pas sur les oeufs.
-const TOUTES = ["Shiny","Wet","Bloom","Electric","Chocolate","Gold","Toxic","Diamond","Rainbow","Volcanic","Dark Matter","Frozen","Void","Astral","Nebula","Divine","Giant"];
+// 18 mutations pour un oeuf, Giant et Candy Cane inclus (verifie en jeu le 20/12).
+const TOUTES = ["Shiny","Wet","Bloom","Electric","Chocolate","Gold","Toxic","Candy Cane","Diamond","Rainbow","Volcanic","Dark Matter","Frozen","Void","Astral","Nebula","Divine","Giant"];
 var OEUF = null, dernOeuf = 0;
 function chargerOeuf() {
   if (!API || !CLE || Date.now() - dernOeuf < 60000) return;
