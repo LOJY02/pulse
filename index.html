@@ -344,6 +344,56 @@ button:active,.btn:active,button.appui,.btn.appui{transform:scale(.92);filter:br
   <div class="card"><h2>Vendus <small id="nVd"></small></h2><div id="vdList"></div></div>
 </section>
 
+
+<style>
+.evh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 4px}
+.evh b{font:800 22px Fredoka,sans-serif}
+.evh span{font-weight:800;font-size:13px;color:var(--mute)}
+.et{width:100%;border-collapse:collapse;font-size:14px}
+.et th{text-align:left;color:var(--mute);font-size:11px;font-weight:800;padding:6px 3px;line-height:1.2}
+.et th.c{text-align:center;width:52px}
+.et td{padding:8px 3px;border-top:1px solid var(--line);font-weight:800}
+.et td.c{text-align:center}
+.et .ins{font-weight:700;font-size:11px;color:var(--mute);display:block}
+.et input[type=checkbox]{appearance:none;width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:var(--card2);cursor:pointer;vertical-align:middle;position:relative}
+.et input[type=checkbox]:checked{background:var(--ok);border-color:var(--ok)}
+.et input[type=checkbox]:checked::after{content:"";position:absolute;left:8px;top:3px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(42deg)}
+.et input[type=number]{width:52px;min-height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:0 6px;font-size:15px;font-weight:800;text-align:center;-moz-appearance:textfield}
+.et input[type=number]::-webkit-outer-spin-button,.et input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.et tfoot td{border-top:2px solid var(--line);color:var(--or)}
+</style>
+<section class="v" id="v-event">
+  <div class="card">
+    <div class="evh"><b>&#127876; No&#235;l</b><span id="evFin"></span></div>
+    <p class="muted" style="margin:0;font-weight:700;font-size:13px">Roue de la chance &#8212; 1 tour gratuit par heure et par compte. Le slot &#224; 2&#160;% donne une cl&#233;.</p>
+  </div>
+  <div class="card">
+    <h2>R&#233;compenses par compte</h2>
+    <div class="scroll"><table class="et">
+      <thead><tr><th>Compte</th><th class="c">Snowman<br>Sleigh</th><th class="c">Reindeer<br>Sleigh</th><th class="c">Cl&#233;s</th></tr></thead>
+      <tbody id="evTab"></tbody>
+      <tfoot><tr><td>Total</td><td class="c" id="evSn">0</td><td class="c" id="evRe">0</td><td class="c" id="evCl">0</td></tr></tfoot>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2>Coffre du Goblin <small>par cl&#233;</small></h2>
+    <div class="scroll"><table class="mt">
+      <thead><tr><th>Lot</th><th class="n">Chance</th></tr></thead>
+      <tbody>
+        <tr><td>Penguin <span class="muted">+5&#160;% Cash</span></td><td class="n">55&#160;%</td></tr>
+        <tr><td>Snowman <span class="muted">+10&#160;% Cash</span></td><td class="n">25&#160;%</td></tr>
+        <tr><td>Cookie Golem <span class="muted">+15&#160;% Cash</span></td><td class="n">12&#160;%</td></tr>
+        <tr><td>Crystal Golem <span class="muted">+25&#160;% Cash</span></td><td class="n">5,5&#160;%</td></tr>
+        <tr><td>Crystal Fox <span class="muted">+50&#160;% Cash</span></td><td class="n">2&#160;%</td></tr>
+        <tr><td>Chestnut Void</td><td class="n">0,42&#160;%</td></tr>
+        <tr><td>Chestnut Astral</td><td class="n">0,035&#160;%</td></tr>
+        <tr><td>Chestnut Nebula</td><td class="n">0,025&#160;%</td></tr>
+        <tr><td>Chestnut Divine</td><td class="n">0,018&#160;%</td></tr>
+      </tbody>
+    </table></div>
+    <div class="cons" id="evOdds" style="margin-top:10px"></div>
+  </div>
+</section>
 <style>
 .set{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
 .set:first-of-type{border-top:0}
@@ -415,8 +465,8 @@ input[type=text]{width:100%}
 
 <style>
 body.home nav{display:none}body.home main{padding-bottom:calc(30px + var(--safe-b))}
-nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + var(--safe-b))}
-nav a{font-size:11px}nav a svg{width:23px;height:23px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 6px calc(6px + var(--safe-b))}
+nav a{font-size:10px}nav a svg{width:22px;height:22px}
 nav a{display:grid;justify-items:center;gap:2px;padding:6px 0;min-height:52px;text-decoration:none;color:var(--mute);font-weight:800;font-size:12px;border-radius:14px}
 nav a svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 nav a.on{color:var(--or)}
@@ -427,6 +477,7 @@ nav a.on{color:var(--or)}
   <a href="#fa-fruits" data-v="fruit"><svg viewBox="0 0 24 24"><path d="M12 8c-4-2-8 1-8 6s3 8 5 8c1.3 0 2-.6 3-.6s1.7.6 3 .6c2 0 5-3 5-8s-4-8-8-6z"/><path d="M12 8c0-2 1-4 3-5"/></svg>Fruits</a>
   <a href="#fa-marche" data-v="marche"><svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 17l5-6 4 3 5-7"/><path d="M19 4v4h-4"/></svg>Marché</a>
   <a href="#fa-ventes" data-v="ventes"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6.5v1.5M12 16v1.5"/></svg>Ventes</a>
+  <a href="#fa-event" data-v="event"><svg viewBox="0 0 24 24"><path d="M20 12v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8"/><path d="M2 7h20v5H2z"/><path d="M12 21V7"/><path d="M12 7S9.5 3 7.5 3a2.5 2.5 0 0 0 0 5zM12 7s2.5-4 4.5-4a2.5 2.5 0 0 1 0 5z"/></svg>Event</a>
   <a href="#fa-reglages" data-v="reglages"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Réglages</a>
 </nav>
 
@@ -443,10 +494,54 @@ let filtre = "tout";
 let dernierVu = 0;
 let reg = null;
 
+/* ---------- event ---------- */
+const EV_FIN = Date.UTC(2027, 0, 2, 12, 0, 0);
+const EV_CPT = [["FAN20PEN","PC"],["LOJY02","LD 0"],["Anymeoff","LD 1"],["LOJY02V2","LD 2"],
+                ["LOJYV01","LD 4"],["LOJYV02","LD 6"],["claude-ai","LD 5"]];
+const EV_DEF = {"FAN20PEN":{sn:1,re:1,cl:2}, "LOJY02":{sn:1,re:1,cl:2}};
+function evLire() {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem("pulse_event") || "null") || EV_DEF; } catch (e) { d = EV_DEF; }
+  return d;
+}
+function evEcrire(d) { try { localStorage.setItem("pulse_event", JSON.stringify(d)); } catch (e) {} }
+function evTotaux(d) {
+  let sn = 0, re = 0, cl = 0;
+  for (const [n] of EV_CPT) { const e = d[n] || {}; sn += e.sn ? 1 : 0; re += e.re ? 1 : 0; cl += Number(e.cl) || 0; }
+  $("evSn").textContent = sn + "/7"; $("evRe").textContent = re + "/7"; $("evCl").textContent = cl;
+  const j = Math.max(0, (EV_FIN - Date.now()) / 86400000);
+  const futures = Math.round(j * 24 * EV_CPT.length * 0.02);
+  const tot = cl + futures;
+  const p = (1 - Math.pow(1 - 0.00043, tot)) * 100;
+  $("evOdds").textContent = `${cl} cl\u00e9s en main + environ ${futures} \u00e0 venir d'ici la fin = ${tot}. `
+    + `Chance d'en tirer une Nebula ou une Divine : ${p.toFixed(1)} %.`;
+}
+function rendreEvent() {
+  const d = evLire();
+  const j = Math.max(0, (EV_FIN - Date.now()) / 86400000);
+  $("evFin").textContent = `se termine dans ${Math.floor(j)} j ${Math.floor((j % 1) * 24)} h`;
+  $("evTab").innerHTML = EV_CPT.map(([n, i]) => {
+    const e = d[n] || {};
+    return `<tr><td>${esc(n)}<span class="ins">${esc(i)}</span></td>`
+      + `<td class="c"><input type="checkbox" data-c="${esc(n)}" data-k="sn"${e.sn ? " checked" : ""}></td>`
+      + `<td class="c"><input type="checkbox" data-c="${esc(n)}" data-k="re"${e.re ? " checked" : ""}></td>`
+      + `<td class="c"><input type="number" min="0" max="99" data-c="${esc(n)}" data-k="cl" value="${Number(e.cl) || 0}"></td></tr>`;
+  }).join("");
+  $("evTab").oninput = (ev) => {
+    const t = ev.target, n = t.dataset.c, k = t.dataset.k;
+    if (!n) return;
+    const dd = evLire();
+    dd[n] = dd[n] || {};
+    dd[n][k] = (t.type === "checkbox") ? (t.checked ? 1 : 0) : Math.max(0, Number(t.value) || 0);
+    evEcrire(dd); evTotaux(dd);
+  };
+  evTotaux(d);
+}
+
 /* ---------- navigation ---------- */
-const vues = ["bots", "accueil", "fruit", "marche", "ventes", "reglages"];
+const vues = ["bots", "accueil", "fruit", "marche", "ventes", "event", "reglages"];
 const HASH = {"fa-accueil": "accueil", "fa-fruits": "fruit", "fa-marche": "marche", "fa-ventes": "ventes",
-              "fa-reglages": "reglages"};
+              "fa-event": "event", "fa-reglages": "reglages"};
 function route() {
   const v = HASH[location.hash.slice(1)] || "bots";
   for (const x of vues) $("v-" + x).classList.toggle("on", x === v);
@@ -454,8 +549,9 @@ function route() {
   const home = v === "bots";
   document.body.classList.toggle("home", home);
   $("back").hidden = home; $("logo").style.display = home ? "" : "none";
-  $("titre").textContent = home ? "Pulse" : "Fruit Alert";
+  $("titre").textContent = home ? "Pulse" : (v === "event" ? "Event" : "Fruit Alert");
   if (v === "marche") { dernMarche = 0; tickMarche(); }
+  if (v === "event") rendreEvent();
   window.scrollTo(0, 0);
 }
 $("back").onclick = () => { location.hash = "bots"; };
