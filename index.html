@@ -338,7 +338,7 @@ button:active,.btn:active,button.appui,.btn.appui{transform:scale(.92);filter:br
   .mch button small{opacity:.6;margin-left:4px;font-weight:800}
   </style>
   <div class="card">
-    <h2>XP d&#39;un fruit <small>coche ses mutations</small></h2>
+    <h2>XP d&#39;un fruit <small>estimation &#224; 25 % pr&#232;s</small></h2>
     <div class="calc">
       <label for="cfZone">Zone</label><select id="cfZone"></select>
       <label for="cfBase">Base de l&#39;esp&#232;ce</label><input id="cfBase" value="1.86Ud">
@@ -642,19 +642,20 @@ function rendreCf() {
     z.innerHTML = ZX.map((v, i) => `<option value="${i}"${i === 27 ? " selected" : ""}>Zone ${i + 1}</option>`).join("");
     $("cfMut").innerHTML = CFM.map(([n, m], i) =>
       `<button type="button" data-i="${i}">${esc(n)}<small>&times;${m}</small></button>`).join("");
+    /* XP = base x (1 + Giant) x produit des mutations^0.3 -- cale sur 5 fruits mesures */
     const somme = () => {
-      let som = Math.max(0, Number($("cfG").value) || 0) / 100, n = 0;
-      $("cfMut").querySelectorAll("button.on").forEach((b) => { som += CFM[b.dataset.i][1]; n++; });
+      let som = 1 + Math.max(0, Number($("cfG").value) || 0) / 100, n = 0;
+      $("cfMut").querySelectorAll("button.on").forEach((b) => { som *= CFM[b.dataset.i][1] ** 0.3; n++; });
       return [som, n];
     };
     const maj = () => {
       const [som, n] = somme();
       const base = zxLire($("cfBase").value);
       if (!isFinite(base) || base <= 0) { $("cfRes").textContent = "Donne la base de l'espèce, par exemple 1.86Ud."; return; }
-      if (som <= 0) { $("cfRes").textContent = "Coche au moins une mutation, ou mets un Giant."; return; }
-      $("cfRes").innerHTML = `<b>${zxFmt(base * som)}</b> d'XP`
-        + `<br><span class="muted">${n} mutation${n > 1 ? "s" : ""} + Giant, somme des multis `
-        + `${som.toFixed(1).replace(/\.0$/, "")}</span>`;
+      
+      $("cfRes").innerHTML = `<b>${zxFmt(base * som)}</b> d'XP <span class="muted">&#177;25 %</span>`
+        + `<br><span class="muted">${n} mutation${n > 1 ? "s" : ""}, facteur total `
+        + `&times;${som.toFixed(2).replace(/\.?0+$/, "")}</span>`;
     };
     const recaler = () => {
       const obs = zxLire($("cfObs").value);
