@@ -330,6 +330,26 @@ button:active,.btn:active,button.appui,.btn.appui{transform:scale(.92);filter:br
     </div>
     <div class="res" id="cqRes"></div>
   </div>
+  <style>
+  .mch{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+  .mch button{border:1px solid var(--line);background:var(--card2);color:var(--mute);border-radius:999px;
+    padding:7px 11px;font:800 13px Fredoka,sans-serif;cursor:pointer;min-height:36px}
+  .mch button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .mch button small{opacity:.6;margin-left:4px;font-weight:800}
+  </style>
+  <div class="card">
+    <h2>XP d&#39;un fruit <small>coche ses mutations</small></h2>
+    <div class="calc">
+      <label for="cfZone">Zone</label><select id="cfZone"></select>
+      <label for="cfG">Giant, en %</label><input id="cfG" type="number" min="0" step="10" value="930">
+    </div>
+    <div class="mch" id="cfMut"></div>
+    <div class="res" id="cfRes"></div>
+    <div class="calc" style="margin-top:12px">
+      <label for="cfK">Facteur global <span class="muted" style="font-weight:700">cal&#233; sur tes fruits</span></label>
+      <input id="cfK" type="number" min="0.1" step="0.1" value="2.1">
+    </div>
+  </div>
   <div class="card">
     <h2>XP de base par zone <small>&#215;40 par zone &#224; partir de la 17</small></h2>
     <div class="scroll"><table class="zx" id="zxTab"></table></div>
@@ -609,6 +629,39 @@ function rendreZx() {
   }
 }
 
+/* ---------- xp d'un fruit ---------- */
+const CFM = [["Shiny", 1.4], ["Wet", 1.4], ["Bloom", 1.6], ["Electric", 1.8], ["Chocolate", 1.9],
+             ["Gold", 2], ["Toxic", 2.5], ["Candy Cane", 3], ["Diamond", 4], ["Rainbow", 6],
+             ["Volcanic", 10], ["Dark Matter", 10], ["Frozen", 12], ["Void", 20], ["Astral", 40],
+             ["Nebula", 45], ["Divine", 50]];
+function rendreCf() {
+  const z = $("cfZone");
+  if (z && !z.dataset.ok) {
+    z.dataset.ok = "1";
+    z.innerHTML = ZX.map((v, i) => `<option value="${i}"${i === 27 ? " selected" : ""}>Zone ${i + 1}</option>`).join("");
+    $("cfMut").innerHTML = CFM.map(([n, m], i) =>
+      `<button type="button" data-i="${i}">${esc(n)}<small>&times;${m}</small></button>`).join("");
+    const maj = () => {
+      const zi = Number(z.value);
+      const g = Math.max(0, Number($("cfG").value) || 0) / 100;
+      const k = Math.max(0.1, Number($("cfK").value) || 2.1);
+      let som = g, n = 0;
+      $("cfMut").querySelectorAll("button.on").forEach((b) => { som += CFM[b.dataset.i][1]; n++; });
+      const xp = ZX[zi] * som * k;
+      $("cfRes").innerHTML = som <= 0
+        ? "Coche au moins une mutation, ou mets un Giant."
+        : `<b>${zxFmt(xp)}</b> d'XP<br><span class="muted">${n} mutation${n > 1 ? "s" : ""}`
+          + ` + Giant, somme des multis ${som.toFixed(1).replace(/\.0$/, "")}</span>`;
+    };
+    $("cfMut").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (b) { b.classList.toggle("on"); maj(); }
+    };
+    ["cfZone", "cfG", "cfK"].forEach((x) => { $(x).oninput = maj; $(x).onchange = maj; });
+    maj();
+  }
+}
+
 /* ---------- navigation ---------- */
 const vues = ["bots", "accueil", "fruit", "marche", "ventes", "event", "reglages"];
 const HASH = {"fa-accueil": "accueil", "fa-fruits": "fruit", "fa-marche": "marche", "fa-ventes": "ventes",
@@ -623,7 +676,7 @@ function route() {
   $("titre").textContent = home ? "Pulse" : (v === "event" ? "Event" : "Fruit Alert");
   if (v === "marche") { dernMarche = 0; tickMarche(); }
   if (v === "event") rendreEvent();
-  if (v === "fruit") rendreZx();
+  if (v === "fruit") { rendreZx(); rendreCf(); }
   window.scrollTo(0, 0);
 }
 $("back").onclick = () => { location.hash = "bots"; };
