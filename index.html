@@ -310,6 +310,30 @@ button:active,.btn:active,button.appui,.btn.appui{transform:scale(.92);filter:br
     <h2>Zones <small id="zAcc"></small></h2>
     <div class="zones" id="zones"></div>
   </div>
+  <style>
+  .zx{width:100%;border-collapse:collapse;font-size:13px}
+  .zx td{padding:5px 4px;border-top:1px solid var(--line);font-weight:800}
+  .zx td:first-child{color:var(--mute);width:38px}
+  .zx td:nth-child(2),.zx td:last-child{text-align:right}
+  .zx td:nth-child(3){width:18px}
+  .calc{display:grid;grid-template-columns:1fr auto;gap:8px 10px;align-items:center;font-weight:800;font-size:14px}
+  .calc input,.calc select{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);padding:0 10px;font-size:15px;font-weight:800;text-align:right;width:120px}
+  .res{margin-top:12px;padding:12px;border-radius:14px;background:var(--card2);font-weight:800;font-size:15px;line-height:1.45}
+  .res b{color:var(--or);font-size:20px}
+  </style>
+  <div class="card">
+    <h2>Combien de fruits ? <small>pour l&#39;&#339;uf</small></h2>
+    <div class="calc">
+      <label for="cqMan">XP qu&#39;il te manque</label><input id="cqMan" value="587Ud">
+      <label for="cqZone">Zone des fruits</label><select id="cqZone"></select>
+      <label for="cqMul">Multi de tes mutations</label><input id="cqMul" type="number" min="1" value="188">
+    </div>
+    <div class="res" id="cqRes"></div>
+  </div>
+  <div class="card">
+    <h2>XP de base par zone <small>&#215;40 par zone &#224; partir de la 17</small></h2>
+    <div class="scroll"><table class="zx" id="zxTab"></table></div>
+  </div>
 </section>
 
 <style>
@@ -539,6 +563,52 @@ function rendreEvent() {
   evTotaux(d);
 }
 
+/* ---------- xp des fruits par zone ---------- */
+const ZX = [7.8e3, 1.8e5, 9.5e5, 2.4e6, 6.7e6, 1.8e7, 4.2e7, 1.7e8, 2.1e9, 4.9e9,
+            1.0e10, 2.0e10, 2.1e12, 2.0e13, 4.0e15, 1.0e17, 2.0e18, 8.0e19, 3.2e21, 1.28e23,
+            5.1e24, 2.05e26, 8.2e27, 3.28e29, 1.31e31, 5.24e32, 2.09e34, 8.39e35];
+const ZSUF = ["", "K", "M", "B", "T", "Qa", "Qi", "Sx", "Sp", "Oc", "No", "Dc", "Ud", "Dd", "Td",
+              "Qad", "Qid", "Sxd", "Spd", "Ocd", "Nod", "Vg"];
+function zxFmt(v) {
+  if (!isFinite(v) || v <= 0) return "0";
+  const i = Math.max(0, Math.min(ZSUF.length - 1, Math.floor(Math.log10(v) / 3)));
+  return (v / 10 ** (3 * i)).toPrecision(3).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "") + ZSUF[i];
+}
+function zxLire(t) {
+  const m = String(t).trim().replace(",", ".").match(/^([0-9.]+)\s*([a-zA-Z]*)$/);
+  if (!m) return NaN;
+  const i = m[2] ? ZSUF.findIndex((x) => x.toLowerCase() === m[2].toLowerCase()) : 0;
+  return i < 0 ? NaN : parseFloat(m[1]) * 10 ** (3 * i);
+}
+function rendreZx() {
+  const t = $("zxTab");
+  if (t && !t.dataset.ok) {
+    t.dataset.ok = "1";
+    t.innerHTML = ZX.map((v, i) => {
+      const q = i ? ZX[i] / ZX[i - 1] : 0;
+      const r = i ? "&times;" + (q >= 10 ? Math.round(q) : q.toFixed(1).replace(/\.0$/, "")) : "";
+      return `<tr><td>Z${i + 1}</td><td>${zxFmt(v)}</td><td></td><td class="muted">${r}</td></tr>`;
+    }).join("");
+  }
+  const z = $("cqZone");
+  if (z && !z.dataset.ok) {
+    z.dataset.ok = "1";
+    z.innerHTML = ZX.map((v, i) => `<option value="${i}"${i === 27 ? " selected" : ""}>Zone ${i + 1}</option>`).join("");
+    const maj = () => {
+      const man = zxLire($("cqMan").value);
+      const zi = Number(z.value), mul = Math.max(1, Number($("cqMul").value) || 1);
+      const par = ZX[zi] * mul;
+      if (!isFinite(man) || man <= 0) { $("cqRes").textContent = "Donne l'XP manquante, par exemple 587Ud."; return; }
+      const n = Math.ceil(man / par);
+      $("cqRes").innerHTML = `Un fruit de zone ${zi + 1} avec tes mutations vaut <b>${zxFmt(par)}</b>.`
+        + `<br>Il t'en faut <b>${n}</b> pour les ${zxFmt(man)} qui te manquent.`
+        + (n > 7 ? `<br><span class="muted">Soit ${Math.ceil(n / 7)} r\u00e9coltes de 7 potagers.</span>` : "");
+    };
+    ["cqMan", "cqZone", "cqMul"].forEach((k) => { $(k).oninput = maj; $(k).onchange = maj; });
+    maj();
+  }
+}
+
 /* ---------- navigation ---------- */
 const vues = ["bots", "accueil", "fruit", "marche", "ventes", "event", "reglages"];
 const HASH = {"fa-accueil": "accueil", "fa-fruits": "fruit", "fa-marche": "marche", "fa-ventes": "ventes",
@@ -553,6 +623,7 @@ function route() {
   $("titre").textContent = home ? "Pulse" : (v === "event" ? "Event" : "Fruit Alert");
   if (v === "marche") { dernMarche = 0; tickMarche(); }
   if (v === "event") rendreEvent();
+  if (v === "fruit") rendreZx();
   window.scrollTo(0, 0);
 }
 $("back").onclick = () => { location.hash = "bots"; };
