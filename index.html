@@ -411,10 +411,11 @@ button:active,.btn:active,button.appui,.btn.appui{transform:scale(.92);filter:br
   <div class="card">
     <h2>Serveurs priv&#233;s <small>envoie tes instances</small></h2>
     <p class="muted" style="margin:0 0 12px;font-weight:700;font-size:13px">
-      Admin abuse sur Steal a Exotic tous les jours &#224; 19h. L&#39;instance 3 n&#39;est jamais touch&#233;e.</p>
+      Rejoins le serveur toi-m&#234;me avec FAN20PEN, puis appuie sur &#171;&#160;Rejoindre FAN20PEN&#160;&#187; : les instances te suivent, serveur priv&#233; compris. Une toutes les 20&#160;s. L&#39;instance 3 n&#39;est jamais touch&#233;e.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn" id="jbAutre">&#9654; Steal a Exotic</button>
       <button class="btn" id="jbArbre">&#9654; Chop a Tree</button>
+      <button class="btn" id="jbSuivre">&#9654; Rejoindre FAN20PEN</button>
       <button class="btn" id="jbPhoto" style="background:var(--card2);color:var(--ink)">Photo des &#233;crans</button>
     </div>
     <div class="res" id="jbMsg" style="margin-top:12px;display:none"></div>
@@ -719,6 +720,8 @@ function route() {
     const a = $("jbAutre"), b = $("jbArbre");
     if (a && !a.dataset.ok) { a.dataset.ok = "1"; a.onclick = () => allerJeu("autre", a); }
     if (b && !b.dataset.ok) { b.dataset.ok = "1"; b.onclick = () => allerJeu("arbre", b); }
+    const sv = $("jbSuivre");
+    if (sv && !sv.dataset.ok) { sv.dataset.ok = "1"; sv.onclick = () => allerJeu("suivre", sv); }
     const ph = $("jbPhoto");
     if (ph && !ph.dataset.ok) { ph.dataset.ok = "1"; ph.onclick = () => allerJeu("photo", ph); }
   }
