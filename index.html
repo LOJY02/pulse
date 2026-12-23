@@ -409,6 +409,16 @@ button:active,.btn:active,button.appui,.btn.appui{transform:scale(.92);filter:br
 </style>
 <section class="v" id="v-event">
   <div class="card">
+    <h2>Serveurs priv&#233;s <small>envoie tes instances</small></h2>
+    <p class="muted" style="margin:0 0 12px;font-weight:700;font-size:13px">
+      Admin abuse sur Steal a Exotic tous les jours &#224; 19h. L&#39;instance 3 n&#39;est jamais touch&#233;e.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="jbAutre">&#9654; Steal a Exotic</button>
+      <button class="btn" id="jbArbre">&#9654; Chop a Tree</button>
+    </div>
+    <div class="res" id="jbMsg" style="margin-top:12px;display:none"></div>
+  </div>
+  <div class="card">
     <div class="evh"><b>&#127876; No&#235;l</b><span id="evFin"></span></div>
     <p class="muted" style="margin:0;font-weight:700;font-size:13px">Roue de la chance &#8212; 1 tour gratuit par heure et par compte. Le slot &#224; 2&#160;% donne une cl&#233;.</p>
   </div>
@@ -675,6 +685,21 @@ function rendreCf() {
   }
 }
 
+/* ---------- envoyer les instances sur un serveur ---------- */
+async function allerJeu(cle, bouton) {
+  const z = $("jbMsg");
+  z.style.display = "block";
+  z.textContent = "Envoi en cours\u2026";
+  bouton.disabled = true;
+  try {
+    const r = await appel("POST", "/api/jeux", {aller: cle});
+    z.textContent = r.msg || "OK";
+  } catch (e) {
+    z.textContent = "Le PC n'a pas r\u00e9pondu";
+  }
+  bouton.disabled = false;
+}
+
 /* ---------- navigation ---------- */
 const vues = ["bots", "accueil", "fruit", "marche", "ventes", "event", "reglages"];
 const HASH = {"fa-accueil": "accueil", "fa-fruits": "fruit", "fa-marche": "marche", "fa-ventes": "ventes",
@@ -688,7 +713,12 @@ function route() {
   $("back").hidden = home; $("logo").style.display = home ? "" : "none";
   $("titre").textContent = home ? "Pulse" : (v === "event" ? "Event" : "Fruit Alert");
   if (v === "marche") { dernMarche = 0; tickMarche(); }
-  if (v === "event") rendreEvent();
+  if (v === "event") {
+    rendreEvent();
+    const a = $("jbAutre"), b = $("jbArbre");
+    if (a && !a.dataset.ok) { a.dataset.ok = "1"; a.onclick = () => allerJeu("autre", a); }
+    if (b && !b.dataset.ok) { b.dataset.ok = "1"; b.onclick = () => allerJeu("arbre", b); }
+  }
   if (v === "fruit") { rendreZx(); rendreCf(); }
   window.scrollTo(0, 0);
 }
