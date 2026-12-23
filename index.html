@@ -415,6 +415,7 @@ button:active,.btn:active,button.appui,.btn.appui{transform:scale(.92);filter:br
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn" id="jbAutre">&#9654; Steal a Exotic</button>
       <button class="btn" id="jbArbre">&#9654; Chop a Tree</button>
+      <button class="btn" id="jbPhoto" style="background:var(--card2);color:var(--ink)">Photo des &#233;crans</button>
     </div>
     <div class="res" id="jbMsg" style="margin-top:12px;display:none"></div>
   </div>
@@ -718,6 +719,8 @@ function route() {
     const a = $("jbAutre"), b = $("jbArbre");
     if (a && !a.dataset.ok) { a.dataset.ok = "1"; a.onclick = () => allerJeu("autre", a); }
     if (b && !b.dataset.ok) { b.dataset.ok = "1"; b.onclick = () => allerJeu("arbre", b); }
+    const ph = $("jbPhoto");
+    if (ph && !ph.dataset.ok) { ph.dataset.ok = "1"; ph.onclick = () => allerJeu("photo", ph); }
   }
   if (v === "fruit") { rendreZx(); rendreCf(); }
   window.scrollTo(0, 0);
