@@ -1068,11 +1068,12 @@ async function trouverAdresse() {
 }
 let echecs = 0, recherche = 0, dernStats = 0;
 async function tick() {
-  if (!API || echecs >= 3) {
-    if (Date.now() - recherche < 15000) return;
+  if (!API || echecs >= 1) {
+    if (Date.now() - recherche < 8000) return;
     recherche = Date.now();
     const u = await trouverAdresse();
-    if (u) { API = u; echecs = 0; try { localStorage.setItem("pulse_api", u); } catch (e) {} }
+    if (u && u !== API) { API = u; echecs = 0; try { localStorage.setItem("pulse_api", u); } catch (e) {} }
+    else if (u) { echecs = 0; }
   }
   if (!API) { enLigne = false; rendre(); return; }
   try {
