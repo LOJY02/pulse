@@ -113,6 +113,12 @@ section.v{display:none}section.v.on{display:block}
       <div class="l" style="margin-top:6px"><span><i id="mDot"></i><span id="mEtat">Marché…</span></span></div></div>
     <div class="go"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></div>
   </a>
+  <div class="card">
+    <div class="l"><b>Anti-AFK</b></div>
+    <div class="l" style="margin-top:4px"><span><i id="aDot"></i><span id="aEtat">…</span></span></div>
+    <div style="margin-top:10px"><button class="btn" id="aBtn">Lancer</button></div>
+    <div class="s" style="margin-top:6px">Garde la session Roblox du PC éveillée.</div>
+  </div>
   <div class="card add"><b>Ajouter un bot</b>Tes prochains bots apparaîtront ici.</div>
 </section>
 
@@ -704,6 +710,33 @@ async function allerJeu(cle, bouton) {
 }
 
 /* ---------- navigation ---------- */
+/* ---- Anti-AFK ---- */
+let afkVivant = null;
+async function tickAfk() {
+  if (!API) return;
+  try {
+    const r = await appel("GET", "/api/bots");
+    const b = (r.bots || []).find((x) => x.id === "anti_afk");
+    afkVivant = b ? !!b.vivant : null;
+  } catch (e) { afkVivant = null; }
+  const d = $("aDot"), t = $("aEtat"), bt = $("aBtn");
+  if (!d) return;
+  d.className = afkVivant ? "on" : "off";
+  t.textContent = afkVivant === null ? "PC injoignable" : afkVivant ? "En marche" : "Arrêté";
+  bt.textContent = afkVivant ? "Arrêter" : "Lancer";
+}
+async function basculerAfk() {
+  const bt = $("aBtn");
+  bt.disabled = true;
+  try {
+    await appel("POST", "/api/cmd/anti_afk", {cmd: afkVivant ? "arreter" : "lancer"}, 20000);
+    $("aEtat").textContent = afkVivant ? "Arrêt en cours…" : "Lancement…";
+  } catch (e) { $("aEtat").textContent = "Le PC n'a pas répondu"; }
+  bt.disabled = false;
+  setTimeout(tickAfk, 3000);
+}
+setInterval(() => { const v = document.getElementById("v-bots"); if (v && v.classList.contains("on")) tickAfk(); }, 5000);
+
 const vues = ["bots", "accueil", "fruit", "marche", "ventes", "event", "reglages"];
 const HASH = {"fa-accueil": "accueil", "fa-fruits": "fruit", "fa-marche": "marche", "fa-ventes": "ventes",
               "fa-event": "event", "fa-reglages": "reglages"};
@@ -716,6 +749,7 @@ function route() {
   $("back").hidden = home; $("logo").style.display = home ? "" : "none";
   $("titre").textContent = home ? "Pulse" : (v === "event" ? "Event" : "Fruit Alert");
   if (v === "marche") { dernMarche = 0; tickMarche(); }
+  if (v === "bots") { const b = $("aBtn"); if (b && !b.dataset.ok) { b.dataset.ok = "1"; b.onclick = basculerAfk; } tickAfk(); }
   if (v === "event") {
     rendreEvent();
     const a = $("jbAutre"), b = $("jbArbre");
